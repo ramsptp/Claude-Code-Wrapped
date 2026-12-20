@@ -1,10 +1,10 @@
 {
-  "name": "ccwrapped",
+  "name": "wrappedclaudecode",
   "version": "1.0.0",
   "description": "Claude Code Wrapped: your year with Claude Code as a Spotify Wrapped-style report and share card. 100% local.",
   "type": "module",
   "bin": {
-    "ccwrapped": "bin/cli.js"
+    "wrappedclaudecode": "bin/cli.js"
   },
   "files": [
     "bin",
