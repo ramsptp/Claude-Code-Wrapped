@@ -1,0 +1,12 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+
+# Generated reports and archives: never commit real usage data
+wrapped*.html
+*.wrapped.json
+.claude-code-wrapped/
+
+# Local Claude Code settings
+.claude/settings.local.json

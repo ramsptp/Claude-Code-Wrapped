@@ -1,0 +1,25 @@
+{
+  "name": "claude-code-wrapped",
+  "version": "0.0.0",
+  "description": "Your year with Claude Code, wrapped. Local-only stats page and shareable card.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "claude-code",
+    "claude",
+    "anthropic",
+    "wrapped",
+    "year-in-review",
+    "cli"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ramsptp/Claude-Code-Wrapped.git"
+  },
+  "license": "MIT"
+}
