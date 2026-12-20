@@ -3,7 +3,7 @@
 **Your year with Claude Code, wrapped.** One command turns your Claude Code history into a Spotify Wrapped–style page and a card you can share.
 
 ```
-npx ccwrapped
+npx wrappedclaudecode
 ```
 
 **100% local.** Nothing is uploaded. The report is a single HTML file that can't even make network requests.
@@ -38,9 +38,9 @@ It also prints a summary in the terminal.
 Requires Node.js 18 or newer.
 
 ```
-npx ccwrapped                    # this year
-npx ccwrapped --year 2025        # another year
-npx ccwrapped --hide-projects    # "Project A, B, C…" instead of folder names
+npx wrappedclaudecode                    # this year
+npx wrappedclaudecode --year 2025        # another year
+npx wrappedclaudecode --hide-projects    # "Project A, B, C…" instead of folder names
 ```
 
 | Option | What it does |
@@ -53,7 +53,7 @@ npx ccwrapped --hide-projects    # "Project A, B, C…" instead of folder names
 | `--no-open` | Save the report without opening the browser |
 | `--json` | Print the raw stats as JSON |
 | `--no-archive` | Don't read or update the archive (see below) |
-| `save` | Only update the archive: `npx ccwrapped save` |
+| `save` | Only update the archive: `npx wrappedclaudecode save` |
 
 ## ⚠️ Why your numbers might only cover a month
 
@@ -74,7 +74,7 @@ The report always tells you how many days it's based on.
    ```json
    { "cleanupPeriodDays": 400 }
    ```
-2. Or run `npx ccwrapped save` about once a month. Each run saves daily counts to `~/.claude-code-wrapped/archive.json`, so they survive the cleanup.
+2. Or run `npx wrappedclaudecode save` about once a month. Each run saves daily counts to `~/.claude-code-wrapped/archive.json`, so they survive the cleanup.
 
 ## Privacy
 
@@ -93,7 +93,7 @@ The report always tells you how many days it's based on.
 **Using Claude Code inside WSL on Windows?** Your history lives in the Linux side. Run the tool inside WSL, or point at it from Windows:
 
 ```
-npx ccwrapped --dir \\wsl$\Ubuntu\home\<you>\.claude
+npx wrappedclaudecode --dir \\wsl$\Ubuntu\home\<you>\.claude
 ```
 
 **Numbers look low?** See [why your numbers might only cover a month](#️-why-your-numbers-might-only-cover-a-month).

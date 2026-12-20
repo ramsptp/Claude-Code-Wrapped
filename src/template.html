@@ -354,7 +354,7 @@ function render() {
     reveal(h("p", { class: "lede" }, V.coverage), 2),
     reveal(h("p", { class: "note" }, "Claude Code deletes old sessions after about 30 days. To keep a full year for next time, add ",
       h("code", null, '"cleanupPeriodDays": 400'), " to ", h("code", null, "~/.claude/settings.json"),
-      ", or run ", h("code", null, "npx ccwrapped save"), " once a month."), 3),
+      ", or run ", h("code", null, "npx wrappedclaudecode save"), " once a month."), 3),
     h("div", { class: "foot" },
       h("span", null, "Made with ", h("a", { href: V.repoUrl, target: "_blank", rel: "noopener" }, "claude-code-wrapped")),
       h("span", null, "Generated " + V.generated + " · everything stayed on your computer"))));

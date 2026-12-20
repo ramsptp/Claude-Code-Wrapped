@@ -11,11 +11,11 @@ import { formatSummary } from './summary.js';
 import { buildReport } from './report.js';
 import { openInBrowser } from './open.js';
 
-const HELP = `ccwrapped (Claude Code Wrapped): your year with Claude Code, wrapped.
+const HELP = `wrappedclaudecode (Claude Code Wrapped): your year with Claude Code, wrapped.
 
 Usage:
-  npx ccwrapped [options]
-  npx ccwrapped save        only update the archive
+  npx wrappedclaudecode [options]
+  npx wrappedclaudecode save        only update the archive
 
 Options:
   --year <yyyy>        year to show (default: this year)
