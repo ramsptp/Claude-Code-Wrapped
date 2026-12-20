@@ -99,7 +99,7 @@ export function buildCard(s, year) {
     kicker: year ? `Claude Code Wrapped ${year}` : 'Claude Code Wrapped',
     title: year ? `My ${year} with Claude Code` : 'My Claude Code Wrapped',
     stats: stats.slice(0, 6),
-    cta: 'Get yours: npx claude-code-wrapped',
+    cta: 'Get yours: npx ccwrapped',
     url: REPO_URL.replace(/^https:\/\//, ''),
     filename: `claude-code-wrapped-${year ?? 'card'}.png`,
   };

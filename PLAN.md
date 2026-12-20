@@ -3,7 +3,7 @@
 A "Spotify Wrapped" for your year with Claude Code. Run one command and get a good-looking page with your stats, plus a card you can share.
 
 ```
-npx claude-code-wrapped
+npx ccwrapped
 ```
 
 Everything runs locally. Nothing is uploaded.
@@ -87,7 +87,7 @@ Where Claude Code was installed doesn't matter (npm, native installer or desktop
 
 `/stats` and our tool have the same weakness: both read session files, which are deleted after 30 days. If neither runs for months, those months are gone for good.
 
-So every run saves a small per-day summary (counts only, no prompt text, code or file contents) to `~/.claude-code-wrapped/archive.json`, merged with earlier runs. `npx claude-code-wrapped save` does only this step, so people can run it once a month or from a Claude Code hook (a link to the hooks pack later).
+So every run saves a small per-day summary (counts only, no prompt text, code or file contents) to `~/.claude-code-wrapped/archive.json`, merged with earlier runs. `npx ccwrapped save` does only this step, so people can run it once a month or from a Claude Code hook (a link to the hooks pack later).
 
 Never write to Claude Code's own files, including `stats-cache.json`.
 

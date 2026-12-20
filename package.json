@@ -1,20 +1,22 @@
 {
-  "name": "claude-code-wrapped",
-  "version": "0.0.0",
-  "description": "Your year with Claude Code, wrapped. Local-only stats page and shareable card.",
+  "name": "ccwrapped",
+  "version": "1.0.0",
+  "description": "Claude Code Wrapped: your year with Claude Code as a Spotify Wrapped-style report and share card. 100% local.",
   "type": "module",
   "bin": {
-    "claude-code-wrapped": "bin/cli.js"
+    "ccwrapped": "bin/cli.js"
   },
   "files": [
     "bin",
     "src"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=18.3"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "start": "node bin/cli.js",
+    "demo": "node scripts/make-demo.js --shots"
   },
   "keywords": [
     "claude-code",
@@ -22,8 +24,15 @@
     "anthropic",
     "wrapped",
     "year-in-review",
-    "cli"
+    "stats",
+    "cli",
+    "developer-tools"
   ],
+  "author": "ramsptp",
+  "homepage": "https://github.com/ramsptp/Claude-Code-Wrapped#readme",
+  "bugs": {
+    "url": "https://github.com/ramsptp/Claude-Code-Wrapped/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ramsptp/Claude-Code-Wrapped.git"

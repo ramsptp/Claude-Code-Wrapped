@@ -1,17 +1,119 @@
-# Claude Code Wrapped
+# Claude Code Wrapped 🎁
 
-Your year with Claude Code, wrapped. 🎁
-
-Run one command to get a page with your Claude Code stats (sessions, tokens, streaks, favorite hour, top tools, top projects, and a personality label) plus a card you can share.
+**Your year with Claude Code, wrapped.** One command turns your Claude Code history into a Spotify Wrapped–style page and a card you can share.
 
 ```
-npx claude-code-wrapped
+npx ccwrapped
 ```
 
-**100% local.** Nothing is uploaded anywhere.
+**100% local.** Nothing is uploaded. The report is a single HTML file that can't even make network requests.
 
-> 🚧 Work in progress. Launching before the end of December 2026.
+<p align="center">
+  <img src="docs/images/card.png" width="420" alt="Example share card: My 2026 with Claude Code. I'm The Refactorer. Tokens 52.7M, Sessions 410, Days active 214, Longest streak 13 days, Favorite hour 10pm, Top tool Edit.">
+</p>
+
+<p align="center"><sub>Example card made from demo data. Yours shows your own numbers, never your project names.</sub></p>
+
+## What you get
+
+A scrolling report that opens in your browser, slide by slide:
+
+| | |
+|---|---|
+| ![The big number: tokens, sessions, prompts, days active](docs/images/slide-numbers.png) | ![Your rhythm: favorite hour and an hour-by-hour chart](docs/images/slide-rhythm.png) |
+| ![Claude's favorite tools as a bar chart](docs/images/slide-tools.png) | ![Your Claude Code personality](docs/images/slide-personality.png) |
+
+- **Big numbers:** tokens, sessions, prompts, days active
+- **Your rhythm:** favorite hour of the day, weekdays vs weekends
+- **Longest streak**, busiest month and biggest day
+- **Top tools, projects and models**
+- **Deep work:** your longest session (active time) and lines changed
+- **Your personality:** The Bash Goblin 👺, The Refactorer 🔧, The Night Shift 🌙, The Explorer 🧭 and more
+- **A share card** (1080×1350, fits Instagram, X and LinkedIn) with a download button
+
+It also prints a summary in the terminal.
+
+## Usage
+
+Requires Node.js 18 or newer.
+
+```
+npx ccwrapped                    # this year
+npx ccwrapped --year 2025        # another year
+npx ccwrapped --hide-projects    # "Project A, B, C…" instead of folder names
+```
+
+| Option | What it does |
+|---|---|
+| `--year <yyyy>` | Year to show (default: this year) |
+| `--since <date>`, `--until <date>` | Custom date range, `YYYY-MM-DD` |
+| `--hide-projects` | Hide project folder names in the report |
+| `--dir <path>` | Claude Code data folder to read (found automatically otherwise) |
+| `--out <file>` | Where to save the report (default: `~/.claude-code-wrapped/wrapped-<year>.html`) |
+| `--no-open` | Save the report without opening the browser |
+| `--json` | Print the raw stats as JSON |
+| `--no-archive` | Don't read or update the archive (see below) |
+| `save` | Only update the archive: `npx ccwrapped save` |
+
+## ⚠️ Why your numbers might only cover a month
+
+**Claude Code deletes session history older than 30 days** by default. Claude Code Wrapped digs out as much as it can from four places:
+
+| Source | What it adds |
+|---|---|
+| Session files (`~/.claude/projects/`) | Full detail for the last ~30 days |
+| The `/stats` cache (`~/.claude/stats-cache.json`) | Daily totals up to the last time you ran `/stats` |
+| Prompt history (`~/.claude/history.jsonl`) | When and where you typed prompts in the terminal |
+| `~/.claude.json` | Your first day ever and every project you've used |
+
+The report always tells you how many days it's based on.
+
+**To keep a full year for next time,** do either of these:
+
+1. Add this to `~/.claude/settings.json`:
+   ```json
+   { "cleanupPeriodDays": 400 }
+   ```
+2. Or run `npx ccwrapped save` about once a month. Each run saves daily counts to `~/.claude-code-wrapped/archive.json`, so they survive the cleanup.
+
+## Privacy
+
+- Everything runs on your computer. Nothing is sent anywhere.
+- The report page has a strict Content-Security-Policy: it can't load or send anything over the network.
+- It reads counts and timestamps, never your prompts, code or file contents.
+- From `~/.claude.json` it reads only the stats fields, never your account details.
+- The share card never shows project names. Use `--hide-projects` to hide them in the report too.
+- The archive holds daily counts, model names and project folder paths, nothing else.
+- Claude Code's own files are never modified.
+
+## Troubleshooting
+
+**"No Claude Code data folder found."** The tool looks in `$CLAUDE_CONFIG_DIR`, `~/.claude` and `~/.config/claude`. Point it at your folder with `--dir`.
+
+**Using Claude Code inside WSL on Windows?** Your history lives in the Linux side. Run the tool inside WSL, or point at it from Windows:
+
+```
+npx ccwrapped --dir \\wsl$\Ubuntu\home\<you>\.claude
+```
+
+**Numbers look low?** See [why your numbers might only cover a month](#️-why-your-numbers-might-only-cover-a-month).
+
+## Development
+
+```
+git clone https://github.com/ramsptp/Claude-Code-Wrapped.git
+cd Claude-Code-Wrapped
+npm test                        # no dependencies to install
+node bin/cli.js                 # run it on your own history
+node scripts/make-demo.js       # build docs/demo/report.html from made-up data
+```
+
+Claude Code's history files are an internal format, not a public API, so a Claude Code update may change them. The reader skips anything it doesn't recognize instead of crashing. If your numbers look off after an update, please [open an issue](https://github.com/ramsptp/Claude-Code-Wrapped/issues).
+
+Ideas for new personalities are very welcome. They live in [`src/personality.js`](src/personality.js).
 
 ## License
 
-MIT
+[MIT](LICENSE)
+
+<sub>Not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic.</sub>
