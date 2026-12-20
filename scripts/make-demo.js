@@ -121,12 +121,13 @@ if (process.argv.includes('--shots')) {
   fs.mkdirSync(OUT_IMAGES, { recursive: true });
   const url = pathToFileURL(OUT_HTML).href;
   const shots = [
-    ['card.png', '#card', '1080,1350'],
-    ['slide-intro.png', '#shot=0', '1440,900'],
-    ['slide-numbers.png', '#shot=2', '1440,900'],
-    ['slide-rhythm.png', '#shot=3', '1440,900'],
-    ['slide-tools.png', '#shot=5', '1440,900'],
-    ['slide-personality.png', '#shot=8', '1440,900'],
+    ['card.png', '#card&style=zine', '1080,1350'],
+    ...['zine', 'parchment', 'ember', 'telemetry'].map((st) => [`card-${st}.png`, `#card&style=${st}`, '1080,1350']),
+    ['slide-intro.png', '#shot=0&style=zine', '1440,900'],
+    ['slide-numbers.png', '#shot=2&style=zine', '1440,900'],
+    ['slide-rhythm.png', '#shot=3&style=zine', '1440,900'],
+    ['slide-tools.png', '#shot=5&style=zine', '1440,900'],
+    ['slide-personality.png', '#shot=8&style=zine', '1440,900'],
   ];
   for (const [file, hash, size] of shots) {
     const out = path.join(OUT_IMAGES, file);

@@ -3,6 +3,34 @@ import { fmt, compact, duration, hour12, monthName, longDate, shortDate, titleFo
 
 const TEMPLATE = new URL('./template.html', import.meta.url);
 const PLACEHOLDER = '/*__VIEW__*/null';
+const FONTS_PLACEHOLDER = '/*__FONTS__*/';
+const FONTS_DIR = new URL('./fonts/', import.meta.url);
+export const STYLES = ['zine', 'parchment', 'ember', 'telemetry'];
+
+// Open-licence fonts (SIL OFL 1.1, see fonts/LICENSE.txt), embedded so the
+// page still loads nothing from the internet.
+const FONTS = [
+  ['Bricolage Grotesque', '400 800', 'bricolage-grotesque-400-800.woff2'],
+  ['DM Serif Text', '400', 'dm-serif-text-400.woff2'],
+  ['DM Mono', '400', 'dm-mono-400.woff2'],
+  ['DM Mono', '500', 'dm-mono-500.woff2'],
+  ['Newsreader', '400 600', 'newsreader-400-600.woff2'],
+  ['Lato', '400', 'lato-400.woff2'],
+  ['Lato', '700', 'lato-700.woff2'],
+  ['Spline Sans Mono', '400 600', 'spline-sans-mono-400-600.woff2'],
+  ['Space Grotesk', '400 700', 'space-grotesk-400-700.woff2'],
+  ['Space Mono', '400', 'space-mono-400.woff2'],
+  ['Space Mono', '700', 'space-mono-700.woff2'],
+];
+
+let fontCss;
+export function fontFaces() {
+  fontCss ??= FONTS.map(([family, weight, file]) => {
+    const data = fs.readFileSync(new URL(file, FONTS_DIR)).toString('base64');
+    return `@font-face { font-family: "${family}"; font-weight: ${weight}; font-style: normal; font-display: block; src: url(data:font/woff2;base64,${data}) format("woff2"); }`;
+  }).join('\n');
+  return fontCss;
+}
 export const REPO_URL = 'https://github.com/ramsptp/Claude-Code-Wrapped';
 
 /**
@@ -10,13 +38,18 @@ export const REPO_URL = 'https://github.com/ramsptp/Claude-Code-Wrapped';
  * formatted. The page makes no network requests and loads nothing external.
  *
  * @param {ReturnType<typeof import('./stats.js').computeStats>} stats
- * @param {{ now?: Date }} [opts]
+ * @param {{ now?: Date, style?: string | null }} [opts] style: the style to open in; without it the page
+ *   uses the reader's last choice, or the zine style.
  * @returns {string}
  */
-export function buildReport(stats, { now = new Date() } = {}) {
+export function buildReport(stats, { now = new Date(), style = null } = {}) {
+  if (style != null && !STYLES.includes(style)) throw new Error(`Unknown style "${style}". Pick one of: ${STYLES.join(', ')}`);
   const template = fs.readFileSync(TEMPLATE, 'utf8');
   if (!template.includes(PLACEHOLDER)) throw new Error('template.html is missing its data placeholder');
-  return template.replace(PLACEHOLDER, () => safeJson(buildView(stats, now)));
+  if (!template.includes(FONTS_PLACEHOLDER)) throw new Error('template.html is missing its fonts placeholder');
+  return template
+    .replace(FONTS_PLACEHOLDER, () => fontFaces())
+    .replace(PLACEHOLDER, () => safeJson({ ...buildView(stats, now), style }));
 }
 
 /** Everything the page shows, as ready-to-print strings and plain numbers. */

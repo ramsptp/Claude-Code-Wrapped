@@ -10,3 +10,8 @@ wrapped*.html
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+
+#ui
+
+ui/

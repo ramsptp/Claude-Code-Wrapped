@@ -8,7 +8,7 @@ import { mergeSources } from './merge.js';
 import { readArchive, writeArchive, defaultArchivePath } from './archive.js';
 import { computeStats } from './stats.js';
 import { formatSummary } from './summary.js';
-import { buildReport } from './report.js';
+import { buildReport, STYLES } from './report.js';
 import { openInBrowser } from './open.js';
 
 const HELP = `wrappedclaudecode (Claude Code Wrapped): your year with Claude Code, wrapped.
@@ -25,6 +25,8 @@ Options:
   --hide-projects      show "Project A, B, C…" instead of folder names
   --out <file>         where to save the report (default: ~/.claude-code-wrapped/wrapped-<year>.html)
   --no-open            save the report without opening the browser
+  --style <name>       style to open in: zine, parchment, ember or telemetry
+                       (you can switch styles in the report too)
   --json               print the raw stats as JSON (no report)
   --no-archive         don't read or update ~/.claude-code-wrapped/archive.json
   -h, --help           show this help
@@ -43,6 +45,7 @@ async function main(argv) {
         until: { type: 'string' },
         dir: { type: 'string' },
         'hide-projects': { type: 'boolean', default: false },
+        style: { type: 'string' },
         json: { type: 'boolean', default: false },
         out: { type: 'string' },
         'no-open': { type: 'boolean', default: false },
@@ -56,6 +59,7 @@ async function main(argv) {
   }
   const { values: o, positionals } = parsed;
   if (o.help) return console.log(HELP), 0;
+  if (o.style != null && !STYLES.includes(o.style)) return fail(`Unknown style "${o.style}". Pick one of: ${STYLES.join(', ')}.`);
 
   const command = positionals[0] ?? 'show';
   if (!['show', 'save'].includes(command)) return fail(`Unknown command "${command}".\n\n${HELP}`);
@@ -97,7 +101,7 @@ async function main(argv) {
   const out = path.resolve(o.out ?? defaultReportPath(range));
   try {
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    fs.writeFileSync(out, buildReport(stats));
+    fs.writeFileSync(out, buildReport(stats, { style: o.style ?? null }));
   } catch (err) {
     return fail(`Couldn't save the report to ${out}: ${err.message}`);
   }
