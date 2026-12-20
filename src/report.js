@@ -1,0 +1,89 @@
+import fs from 'node:fs';
+import { fmt, compact, duration, hour12, monthName, longDate, shortDate, titleFor, coverageNote } from './summary.js';
+
+const TEMPLATE = new URL('./template.html', import.meta.url);
+const PLACEHOLDER = '/*__VIEW__*/null';
+export const REPO_URL = 'https://github.com/ramsptp/Claude-Code-Wrapped';
+
+/**
+ * Build the self-contained HTML report: the template plus the stats, already
+ * formatted. The page makes no network requests and loads nothing external.
+ *
+ * @param {ReturnType<typeof import('./stats.js').computeStats>} stats
+ * @param {{ now?: Date }} [opts]
+ * @returns {string}
+ */
+export function buildReport(stats, { now = new Date() } = {}) {
+  const template = fs.readFileSync(TEMPLATE, 'utf8');
+  if (!template.includes(PLACEHOLDER)) throw new Error('template.html is missing its data placeholder');
+  return template.replace(PLACEHOLDER, () => safeJson(buildView(stats, now)));
+}
+
+/** Everything the page shows, as ready-to-print strings and plain numbers. */
+export function buildView(s, now = new Date()) {
+  const year = s.range.since && s.range.since.slice(0, 4) === s.range.until?.slice(0, 4) ? s.range.since.slice(0, 4) : null;
+  const max = (xs, key) => Math.max(1, ...xs.map((x) => x[key]));
+  const tools = s.topTools;
+  const projects = s.topProjects;
+  const models = s.topModels;
+  const hoursTotal = s.hours.reduce((a, b) => a + b, 0);
+  const weekTotal = s.weekend.weekdayMessages + s.weekend.weekendMessages;
+
+  return {
+    title: titleFor(s.range),
+    year,
+    empty: !s.daysActive,
+    coverage: coverageNote(s.coverage),
+    rangeText: s.coverage.firstDate ? `${shortDate(s.coverage.firstDate)} – ${shortDate(s.coverage.lastDate)}` : '',
+    first: s.firstEver ? { date: longDate(s.firstEver), projects: fmt(s.projectsEver), startups: fmt(s.numStartups) } : null,
+    numbers: {
+      tokens: compact(s.totals.tokens),
+      tokensFull: fmt(s.totals.tokens),
+      sessions: fmt(s.totals.sessions),
+      prompts: fmt(s.totals.prompts),
+      daysActive: fmt(s.daysActive),
+      cacheRead: s.totals.cacheRead ? compact(s.totals.cacheRead) : null,
+    },
+    rhythm: s.favoriteHour == null ? null : {
+      favorite: hour12(s.favoriteHour),
+      label: s.hourLabel,
+      hours: s.hours.map((n, h) => ({ hour: hour12(h), count: n, share: hoursTotal ? n / hoursTotal : 0 })),
+      favoriteIndex: s.favoriteHour,
+      max: Math.max(1, ...s.hours),
+      weekend: weekTotal ? {
+        weekdayPct: Math.round((s.weekend.weekdayMessages / weekTotal) * 100),
+        weekendPct: 100 - Math.round((s.weekend.weekdayMessages / weekTotal) * 100),
+      } : null,
+    },
+    streak: s.longestStreak ? {
+      days: fmt(s.longestStreak.days),
+      plural: s.longestStreak.days !== 1,
+      range: s.longestStreak.days > 1 ? `${shortDate(s.longestStreak.start)} – ${shortDate(s.longestStreak.end)}` : shortDate(s.longestStreak.start),
+      busiestMonth: s.busiestMonth ? monthName(s.busiestMonth.month) : null,
+      busiestDay: s.busiestDay ? { date: longDate(s.busiestDay.date), messages: fmt(s.busiestDay.messages) } : null,
+    } : null,
+    tools: tools.length ? tools.map((t) => ({ name: t.name, value: fmt(t.count), pct: t.count / max(tools, 'count') })) : null,
+    projects: projects.length ? projects.map((p) => ({ name: p.name, value: fmt(p.messages), pct: p.messages / max(projects, 'messages') })) : null,
+    models: models.length ? models.map((m) => ({ name: m.name, value: compact(m.tokens), pct: m.tokens / max(models, 'tokens') })) : null,
+    session: s.longestSession && s.longestSession.durationMs > 0 ? {
+      duration: duration(s.longestSession.durationMs),
+      date: longDate(s.longestSession.date),
+      project: s.longestSession.project,
+      messages: fmt(s.longestSession.messages),
+    } : null,
+    lines: s.totals.linesAdded || s.totals.linesRemoved ? { added: fmt(s.totals.linesAdded), removed: fmt(s.totals.linesRemoved) } : null,
+    personality: s.personality,
+    detailedOnly: s.coverage.detailedDays < s.coverage.daysWithData,
+    repoUrl: REPO_URL,
+    generated: longDate(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`),
+  };
+}
+
+/** JSON that is safe inside a <script> tag (folder names can contain anything). */
+export function safeJson(value) {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/[\u2028\u2029]/g, (c) => (c === '\u2028' ? '\\u2028' : '\\u2029'));
+}

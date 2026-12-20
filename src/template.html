@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<!-- No external requests: everything this page needs is in this file. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
+<title>Claude Code Wrapped</title>
+<style>
+  :root {
+    --bg: #14121f;
+    --panel: #1d1a2c;
+    --line: #2c2843;
+    --ink: #f4f1ea;
+    --ink-2: #a9a4bd;
+    --ink-3: #77728c;
+    --accent: #ff7a59;
+    --accent-muted: #7d4a3f;
+    --lime: #c6f35e;
+    --radius: 20px;
+    --font: "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-snap-type: y proximity; scroll-behavior: smooth; background: var(--bg); }
+  body { margin: 0; color: var(--ink); font-family: var(--font); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  main { overflow-x: clip; }
+  a { color: var(--ink); text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+
+  .slide {
+    position: relative; min-height: 100svh; padding: 12vh 7vw; display: grid; align-content: center;
+    scroll-snap-align: start; isolation: isolate;
+  }
+  .slide::before {
+    content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+    background: radial-gradient(45% 28% at var(--gx, 80%) var(--gy, 30%), rgba(255, 122, 89, .16), transparent 100%),
+                radial-gradient(35% 25% at var(--hx, 10%) var(--hy, 70%), rgba(198, 243, 94, .07), transparent 100%);
+    /* Glow centers stay 30-70% down the box so no glow is cut off at its edge. */
+  }
+  .slide:nth-of-type(2n)::before { --gx: 15%; --gy: 35%; --hx: 90%; --hy: 68%; }
+  .slide:nth-of-type(3n)::before { --gx: 60%; --gy: 66%; --hx: 85%; --hy: 32%; }
+  .inner { width: 100%; max-width: 1040px; margin: 0 auto; }
+
+  .kicker { font-size: .8rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 1.2rem; }
+  .kicker b { color: var(--lime); font-weight: 600; }
+  h1 { font-size: clamp(2.6rem, 7.5vw, 6rem); line-height: .98; letter-spacing: -.035em; margin: 0; font-weight: 800; }
+  h2 { font-size: clamp(1.6rem, 3.6vw, 2.6rem); line-height: 1.08; letter-spacing: -.025em; margin: 0 0 2rem; font-weight: 750; }
+  .hero { font-size: clamp(4.5rem, 16vw, 11rem); line-height: .9; letter-spacing: -.05em; font-weight: 800; margin: 0; }
+  .hero small { font-size: .32em; letter-spacing: -.02em; font-weight: 700; color: var(--ink-2); margin-left: .15em; }
+  .lede { font-size: clamp(1.05rem, 1.8vw, 1.35rem); color: var(--ink-2); max-width: 38ch; margin: 1.2rem 0 0; }
+  .lede strong { color: var(--ink); font-weight: 650; }
+  .accent { color: var(--accent); }
+  .muted { color: var(--ink-3); }
+
+  .scroll-hint { position: absolute; bottom: 5vh; left: 7vw; font-size: .85rem; color: var(--ink-3); display: flex; gap: .5rem; align-items: center; }
+  .scroll-hint span { display: inline-block; animation: bob 2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(5px); } }
+
+  /* Stat tiles */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-top: 3rem; }
+  .tile { background: var(--panel); border-radius: var(--radius); padding: 1.3rem 1.4rem; }
+  .tile .label { font-size: .9rem; color: var(--ink-2); }
+  .tile .value { font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 750; letter-spacing: -.03em; margin-top: .2rem; }
+
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 5vw; align-items: center; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem 5vw; }
+  @media (max-width: 760px) { .split { grid-template-columns: 1fr; gap: 3rem; } }
+
+  /* Hour-of-day columns: single series, favorite hour in full accent */
+  .hours { position: relative; }
+  .hours-plot { position: relative; height: 210px; display: grid; grid-template-columns: repeat(24, 1fr); align-items: end; border-bottom: 1px solid var(--line); }
+  .hours-plot .gl { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); pointer-events: none; }
+  .col { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: center; cursor: default; outline: none; }
+  .col .bar { width: min(18px, calc(100% - 2px)); background: var(--accent-muted); border-radius: 4px 4px 0 0; height: 0; transition: height .9s cubic-bezier(.2,.8,.2,1); }
+  .col.fav .bar { background: var(--accent); }
+  .col:hover .bar, .col:focus-visible .bar { filter: brightness(1.25); }
+  .col:focus-visible { box-shadow: inset 0 0 0 2px var(--ink-2); border-radius: 6px; }
+  .col .zero { width: min(18px, calc(100% - 2px)); height: 2px; background: var(--line); border-radius: 1px; }
+  .fav-label { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: .8rem; font-weight: 650; color: var(--ink); white-space: nowrap; }
+  .hours-axis { display: grid; grid-template-columns: repeat(24, 1fr); margin-top: .5rem; font-size: .75rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .hours-axis span { text-align: center; }
+
+  .tip { position: fixed; z-index: 10; pointer-events: none; background: #0b0a12; border: 1px solid var(--line); color: var(--ink); padding: .45rem .65rem; border-radius: 10px; font-size: .85rem; white-space: nowrap; opacity: 0; transform: translate(-50%, calc(-100% - 10px)); transition: opacity .12s; }
+  .tip.show { opacity: 1; }
+  .tip b { font-weight: 650; }
+
+  /* Weekday / weekend: tall segmented bar */
+  .seg { display: flex; gap: 2px; height: 28px; margin-top: 2.2rem; }
+  .seg div { border-radius: 4px; display: flex; align-items: center; padding: 0 .6rem; font-size: .8rem; font-weight: 650; color: #1a0f0b; min-width: 0; overflow: visible; white-space: nowrap; }
+  .seg .wd { background: var(--accent); }
+  .seg .we { background: var(--lime); }
+  .legend { display: flex; gap: 1.2rem; margin-top: .7rem; font-size: .85rem; color: var(--ink-2); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: .4rem; vertical-align: -1px; }
+
+  /* Horizontal bar lists: single series, value at the tip */
+  .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.05rem; }
+  .bars li { display: grid; gap: .4rem; }
+  .bars .row { display: flex; align-items: baseline; gap: .6rem; font-size: 1.02rem; }
+  .bars .rank { color: var(--ink-3); font-variant-numeric: tabular-nums; width: 1.2em; }
+  .bars .name { font-weight: 600; overflow-wrap: anywhere; }
+  .bars .track { display: flex; align-items: center; gap: .6rem; padding-left: 1.8em; }
+  .bars .fill { height: 16px; width: 0; min-width: 4px; background: var(--accent); border-radius: 0 4px 4px 0; transition: width 1s cubic-bezier(.2,.8,.2,1); }
+  .bars .val { font-size: .9rem; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bars.big .name { font-size: 1.25rem; }
+  .bars.big .fill { height: 22px; }
+
+  .note { font-size: .85rem; color: var(--ink-3); margin-top: 1.6rem; max-width: 60ch; }
+  .lines { display: flex; gap: 2.5rem; flex-wrap: wrap; margin-top: 2.5rem; }
+  .lines div { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 750; letter-spacing: -.03em; }
+  .lines .add { color: var(--lime); }
+  .lines .rem { color: var(--accent); }
+  .lines span { display: block; font-size: .9rem; font-weight: 500; color: var(--ink-2); letter-spacing: 0; }
+
+  /* Personality reveal */
+  .persona { text-align: center; justify-items: center; }
+  .persona .emoji { font-size: clamp(5rem, 15vw, 9rem); line-height: 1; margin-bottom: 1.5rem; filter: drop-shadow(0 10px 40px rgba(255,122,89,.35)); }
+  .persona h1 { background: linear-gradient(100deg, var(--ink) 20%, var(--accent) 60%, var(--lime)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .persona .lede { margin-left: auto; margin-right: auto; text-align: center; }
+
+  details { margin-top: 1.4rem; font-size: .85rem; color: var(--ink-2); }
+  summary { cursor: pointer; width: max-content; }
+  table { border-collapse: collapse; margin-top: .8rem; font-variant-numeric: tabular-nums; }
+  td, th { padding: .2rem 1rem .2rem 0; text-align: left; font-weight: 400; }
+  th { color: var(--ink-3); }
+
+  footer.slide { min-height: 70svh; }
+  .foot { margin-top: 3rem; font-size: .85rem; color: var(--ink-3); display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .9em; background: var(--panel); padding: .1rem .4rem; border-radius: 6px; }
+
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  .reveal.d1 { transition-delay: .12s; } .reveal.d2 { transition-delay: .24s; } .reveal.d3 { transition-delay: .36s; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal, .reveal.in { opacity: 1; transform: none; transition: none; }
+    .col .bar, .bars .fill { transition: none; }
+    .scroll-hint span { animation: none; }
+  }
+  noscript p { padding: 2rem; }
+</style>
+</head>
+<body>
+<noscript><p>This page needs JavaScript to draw your stats.</p></noscript>
+<main id="app"></main>
+<div class="tip" id="tip" role="tooltip"></div>
+<script>
+"use strict";
+const V = /*__VIEW__*/null;
+
+// Tiny DOM helper: all text goes in through textContent, never innerHTML.
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "style") el.style.cssText = v;
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const slide = (cls, ...kids) => h("section", { class: "slide " + (cls || "") }, h("div", { class: "inner" }, ...kids));
+const reveal = (el, d) => (el.classList.add("reveal"), d && el.classList.add("d" + d), el);
+
+function barList(items, big) {
+  return h("ol", { class: "bars" + (big ? " big" : "") },
+    items.map((it, i) => h("li", null,
+      h("div", { class: "row" }, h("span", { class: "rank" }, i + 1), h("span", { class: "name" }, it.name)),
+      h("div", { class: "track" },
+        h("div", { class: "fill", "data-w": it.pct.toFixed(4) }),
+        h("span", { class: "val" }, it.value)))));
+}
+
+function hoursChart(r) {
+  const tip = document.getElementById("tip");
+  const plot = h("div", { class: "hours-plot", role: "group", "aria-label": "Prompts by hour of day" });
+  for (const f of [0.5, 1]) plot.append(h("div", { class: "gl", style: `bottom:${f * 100}%` }));
+  r.hours.forEach((x, i) => {
+    const pct = Math.round(x.share * 100);
+    const label = `${x.hour}: ${x.count} prompt${x.count === 1 ? "" : "s"} (${pct}%)`;
+    const col = h("div", { class: "col" + (i === r.favoriteIndex ? " fav" : ""), tabindex: "0", "aria-label": label },
+      x.count ? h("div", { class: "bar", "data-h": ((x.count / r.max) * 100).toFixed(1) }) : h("div", { class: "zero" }));
+    if (i === r.favoriteIndex) col.append(h("span", { class: "fav-label" }, x.hour));
+    const show = () => {
+      const b = col.getBoundingClientRect();
+      tip.replaceChildren(h("b", null, x.hour), ` · ${x.count} prompt${x.count === 1 ? "" : "s"} · ${pct}%`);
+      tip.style.left = b.left + b.width / 2 + "px";
+      tip.style.top = Math.max(b.top + b.height - (x.count / r.max) * b.height, 40) + "px";
+      tip.classList.add("show");
+    };
+    const hide = () => tip.classList.remove("show");
+    col.addEventListener("mouseenter", show); col.addEventListener("focus", show);
+    col.addEventListener("mouseleave", hide); col.addEventListener("blur", hide);
+    plot.append(col);
+  });
+  const axis = h("div", { class: "hours-axis", "aria-hidden": "true" },
+    r.hours.map((x, i) => h("span", null, i % 6 === 0 ? x.hour : "")));
+  const table = h("details", null, h("summary", null, "Show as table"),
+    h("table", null, h("tr", null, h("th", null, "Hour"), h("th", null, "Prompts"), h("th", null, "Share")),
+      r.hours.map((x) => h("tr", null, h("td", null, x.hour), h("td", null, x.count), h("td", null, Math.round(x.share * 100) + "%")))));
+  return h("div", { class: "hours" }, plot, axis, table);
+}
+
+function render() {
+  const app = document.getElementById("app");
+  if (!V || V.empty) {
+    app.append(slide("", h("p", { class: "kicker" }, "claude-code-wrapped"), h("h1", null, "No activity found"),
+      h("p", { class: "lede" }, "There was no Claude Code activity in this date range.")));
+    return;
+  }
+  document.title = V.title;
+  const out = [];
+
+  // 1. Intro
+  const intro = slide("",
+    reveal(h("p", { class: "kicker" }, h("b", null, "✦"), " claude-code-wrapped")),
+    reveal(h("h1", null, V.title), 1),
+    reveal(h("p", { class: "lede" }, V.rangeText ? `${V.rangeText} · scroll to unwrap it` : "Scroll to unwrap it"), 2));
+  intro.append(h("div", { class: "scroll-hint", "aria-hidden": "true" }, h("span", null, "↓"), "scroll"));
+  out.push(intro);
+
+  // 2. First day
+  if (V.first) {
+    out.push(slide("",
+      reveal(h("p", { class: "kicker" }, "Where it started")),
+      reveal(h("h1", null, "You met Claude Code on ", h("span", { class: "accent" }, V.first.date), "."), 1),
+      reveal(h("p", { class: "lede" }, "Since then you've opened it ", h("strong", null, V.first.startups), " times across ",
+        h("strong", null, V.first.projects), " project folders."), 2)));
+  }
+
+  // 3. Big numbers (one hero: tokens)
+  const n = V.numbers;
+  out.push(slide("",
+    reveal(h("p", { class: "kicker" }, "The big number")),
+    reveal(h("p", { class: "hero", title: n.tokensFull + " tokens" }, n.tokens, h("small", null, "tokens")), 1),
+    reveal(h("p", { class: "lede" }, "That's how much text you and Claude sent each other",
+      n.cacheRead ? [" — and Claude re-read ", h("strong", null, n.cacheRead), " tokens of context along the way."] : "."), 2),
+    reveal(h("div", { class: "tiles" },
+      [["Sessions", n.sessions], ["Prompts you typed", n.prompts], ["Days active", n.daysActive]].map(([l, v]) =>
+        h("div", { class: "tile" }, h("div", { class: "label" }, l), h("div", { class: "value" }, v)))), 3)));
+
+  // 4. Rhythm
+  if (V.rhythm) {
+    const r = V.rhythm;
+    const left = h("div", null,
+      reveal(h("p", { class: "kicker" }, "Your rhythm")),
+      reveal(h("p", { class: "hero" }, r.favorite), 1),
+      reveal(h("p", { class: "lede" }, "Your favorite hour. That makes you ", h("strong", null, `${/^[AEIOU]/.test(r.label) ? "an" : "a"} ${r.label}`), "."), 2));
+    const right = h("div", null, reveal(hoursChart(r), 2));
+    if (r.weekend) {
+      right.append(reveal(h("div", null,
+        h("div", { class: "seg", role: "img", "aria-label": `Weekdays ${r.weekend.weekdayPct}%, weekends ${r.weekend.weekendPct}%` },
+          r.weekend.weekdayPct ? h("div", { class: "wd", style: `flex:${r.weekend.weekdayPct}` }, r.weekend.weekdayPct >= 12 ? r.weekend.weekdayPct + "%" : "") : null,
+          r.weekend.weekendPct ? h("div", { class: "we", style: `flex:${r.weekend.weekendPct}` }, r.weekend.weekendPct >= 12 ? r.weekend.weekendPct + "%" : "") : null),
+        h("div", { class: "legend" }, h("span", null, h("i", { style: "background:var(--accent)" }), "Weekdays"),
+          h("span", null, h("i", { style: "background:var(--lime)" }), "Weekends"))), 3));
+    }
+    out.push(slide("", h("div", { class: "split" }, left, right)));
+  }
+
+  // 5. Streak
+  if (V.streak) {
+    const s = V.streak;
+    out.push(slide("",
+      reveal(h("p", { class: "kicker" }, "Longest streak")),
+      reveal(h("p", { class: "hero" }, s.days, h("small", null, s.plural ? "days in a row" : "day")), 1),
+      reveal(h("p", { class: "lede" }, s.range,
+        s.busiestMonth ? [". Your busiest month was ", h("strong", null, s.busiestMonth)] : "",
+        s.busiestDay ? [", and your biggest day was ", h("strong", null, s.busiestDay.date), ` with ${s.busiestDay.messages} messages.`] : "."), 2)));
+  }
+
+  // 6. Tools
+  if (V.tools) {
+    out.push(slide("",
+      reveal(h("p", { class: "kicker" }, "Claude's favorite tools")),
+      reveal(h("h2", null, "What Claude reached for most"), 1),
+      reveal(barList(V.tools, true), 2),
+      V.detailedOnly ? reveal(h("p", { class: "note" }, "Tool counts come from the days with full detail."), 3) : null));
+  }
+
+  // 7. Projects & models
+  if (V.projects || V.models) {
+    out.push(slide("",
+      reveal(h("p", { class: "kicker" }, "Where you spent it")),
+      h("div", { class: "two" },
+        V.projects ? reveal(h("div", null, h("h2", null, "Top projects"), barList(V.projects)), 1) : null,
+        V.models ? reveal(h("div", null, h("h2", null, "Top models"), barList(V.models)), 2) : null),
+      reveal(h("p", { class: "note" }, "Projects by messages, models by tokens."), 3)));
+  }
+
+  // 8. Longest session + lines
+  if (V.session || V.lines) {
+    out.push(slide("",
+      reveal(h("p", { class: "kicker" }, "Deep work")),
+      V.session ? reveal(h("p", { class: "hero" }, V.session.duration), 1) : null,
+      V.session ? reveal(h("p", { class: "lede" }, "Your longest session",
+        V.session.project ? [", in ", h("strong", null, V.session.project)] : "",
+        `, started ${V.session.date}. Breaks over 30 minutes don't count.`), 2) : null,
+      V.lines ? reveal(h("div", { class: "lines" },
+        h("div", { class: "add" }, "+" + V.lines.added, h("span", null, "lines added")),
+        h("div", { class: "rem" }, "−" + V.lines.removed, h("span", null, "lines removed"))), 3) : null));
+  }
+
+  // 9. Personality
+  const p = V.personality;
+  out.push(slide("persona",
+    reveal(h("p", { class: "kicker" }, "Your Claude Code personality")),
+    reveal(h("div", { class: "emoji", "aria-hidden": "true" }, p.emoji), 1),
+    reveal(h("h1", null, p.name), 2),
+    reveal(h("p", { class: "lede" }, p.reason), 3)));
+
+  // 10. Outro
+  const foot = h("footer", { class: "slide" }, h("div", { class: "inner" },
+    reveal(h("p", { class: "kicker" }, "That's a wrap")),
+    reveal(h("h2", null, "Thanks for building with Claude."), 1),
+    reveal(h("p", { class: "lede" }, V.coverage), 2),
+    reveal(h("p", { class: "note" }, "Claude Code deletes old sessions after about 30 days. To keep a full year for next time, add ",
+      h("code", null, '"cleanupPeriodDays": 400'), " to ", h("code", null, "~/.claude/settings.json"),
+      ", or run ", h("code", null, "npx claude-code-wrapped save"), " once a month."), 3),
+    h("div", { class: "foot" },
+      h("span", null, "Made with ", h("a", { href: V.repoUrl, target: "_blank", rel: "noopener" }, "claude-code-wrapped")),
+      h("span", null, "Generated " + V.generated + " · everything stayed on your computer"))));
+  out.push(foot);
+
+  app.append(...out);
+}
+
+function animate() {
+  const grow = (root) => {
+    root.querySelectorAll(".bar[data-h]").forEach((b) => (b.style.height = b.dataset.h + "%"));
+    // Bar length is exactly proportional; 5rem is kept free for the value at the tip.
+    root.querySelectorAll(".fill[data-w]").forEach((b) => (b.style.width = `calc((100% - 5rem) * ${b.dataset.w})`));
+  };
+  if (!("IntersectionObserver" in window)) {
+    document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
+    grow(document);
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add("in");
+      grow(e.target);
+      io.unobserve(e.target);
+    }
+  }, { threshold: 0.15 });
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+}
+
+render();
+animate();
+</script>
+</body>
+</html>
