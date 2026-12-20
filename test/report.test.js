@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { loadAll } from '../src/sources/index.js';
 import { mergeSources } from '../src/merge.js';
 import { computeStats } from '../src/stats.js';
-import { buildReport, buildView, safeJson } from '../src/report.js';
+import { buildReport, buildView, safeJson, STYLES } from '../src/report.js';
 import { main, defaultReportPath } from '../src/cli.js';
 
 const HOME = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'home');
@@ -91,6 +91,43 @@ test('report: hidden project names stay hidden in the page', async () => {
 test('defaultReportPath', () => {
   assert.equal(defaultReportPath({ since: '2026-01-01', until: '2026-12-31' }, '/h'), path.join('/h', '.claude-code-wrapped', 'wrapped-2026.html'));
   assert.equal(defaultReportPath({ since: '2026-03-01', until: '2026-12-31' }, '/h'), path.join('/h', '.claude-code-wrapped', 'wrapped-2026-03-01_to_2026-12-31.html'));
+});
+
+test('report: fonts are embedded and allowed by the security policy', async () => {
+  const html = buildReport(await stats(), { now: NOW });
+  assert.ok(!html.includes('/*__FONTS__*/'), 'fonts placeholder replaced');
+  for (const family of ['Bricolage Grotesque', 'Newsreader', 'Space Grotesk', 'DM Mono']) {
+    assert.match(html, new RegExp(`font-family: "${family}"; font-weight: [\\d ]+; font-style: normal; font-display: block; src: url\\(data:font/woff2;base64,`));
+  }
+  assert.match(html, /font-src data:/);
+  assert.ok(!/url\(https?:/i.test(html), 'no fonts from the internet');
+});
+
+test('report: style choice', async () => {
+  const s = await stats();
+  assert.deepEqual(STYLES, ['zine', 'parchment', 'ember', 'telemetry']);
+  assert.match(buildReport(s, { now: NOW }), /"style":null/);
+  assert.match(buildReport(s, { now: NOW, style: 'ember' }), /"style":"ember"/);
+  assert.throws(() => buildReport(s, { now: NOW, style: 'neon' }), /Unknown style "neon"/);
+});
+
+test('report: every personality has a badge', async () => {
+  const html = buildReport(await stats(), { now: NOW });
+  for (const id of ['night-shift', 'bash-goblin', 'weekend-warrior', 'marathoner', 'refactorer', 'explorer', 'builder', 'early-bird', 'collaborator']) {
+    assert.ok(html.includes(`"${id}": '<`), `badge for ${id}`);
+  }
+});
+
+test('cli: rejects an unknown style', async () => {
+  const errors = [];
+  const err = console.error;
+  console.error = (x) => errors.push(String(x));
+  try {
+    assert.equal(await main(['--style', 'neon', '--no-archive', '--no-open']), 1);
+    assert.match(errors.join('\n'), /Unknown style "neon"/);
+  } finally {
+    console.error = err;
+  }
 });
 
 test('cli: saves the report without opening it', async () => {

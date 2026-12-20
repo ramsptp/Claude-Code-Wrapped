@@ -28,8 +28,16 @@ A scrolling report that opens in your browser, slide by slide:
 - **Longest streak**, busiest month and biggest day
 - **Top tools, projects and models**
 - **Deep work:** your longest session (active time) and lines changed
-- **Your personality:** The Bash Goblin 👺, The Refactorer 🔧, The Night Shift 🌙, The Explorer 🧭 and more
-- **A share card** (1080×1350, fits Instagram, X and LinkedIn) with a download button
+- **Your personality:** The Bash Goblin, The Refactorer, The Night Shift, The Explorer and more, each with its own badge
+- **A share card** (1080×1350, fits Instagram, X and LinkedIn) with a download button, and your name and photo if you want them
+
+### Four styles
+
+Switch between them with the picker in the top-right corner of the report. The page and the card both change, and the report remembers your pick.
+
+| Zine | Parchment | Ember | Telemetry |
+|---|---|---|---|
+| ![Share card in the Zine style](docs/images/card-zine.png) | ![Share card in the Parchment style](docs/images/card-parchment.png) | ![Share card in the Ember style](docs/images/card-ember.png) | ![Share card in the Telemetry style](docs/images/card-telemetry.png) |
 
 It also prints a summary in the terminal.
 
@@ -51,6 +59,7 @@ npx wrappedclaudecode --hide-projects    # "Project A, B, C…" instead of folde
 | `--dir <path>` | Claude Code data folder to read (found automatically otherwise) |
 | `--out <file>` | Where to save the report (default: `~/.claude-code-wrapped/wrapped-<year>.html`) |
 | `--no-open` | Save the report without opening the browser |
+| `--style <name>` | Style to open in: `zine`, `parchment`, `ember` or `telemetry` |
 | `--json` | Print the raw stats as JSON |
 | `--no-archive` | Don't read or update the archive (see below) |
 | `save` | Only update the archive: `npx wrappedclaudecode save` |
@@ -106,6 +115,7 @@ cd Claude-Code-Wrapped
 npm test                        # no dependencies to install
 node bin/cli.js                 # run it on your own history
 node scripts/make-demo.js       # build docs/demo/report.html from made-up data
+                                # add #style=ember (or another style) to its address to preview a style
 ```
 
 Claude Code's history files are an internal format, not a public API, so a Claude Code update may change them. The reader skips anything it doesn't recognize instead of crashing. If your numbers look off after an update, please [open an issue](https://github.com/ramsptp/Claude-Code-Wrapped/issues).
@@ -114,6 +124,6 @@ Ideas for new personalities are very welcome. They live in [`src/personality.js`
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The embedded fonts (Bricolage Grotesque, DM Serif Text, DM Mono, Newsreader, Lato, Spline Sans Mono, Space Grotesk, Space Mono) are under the SIL Open Font License; see [`src/fonts/LICENSE.txt`](src/fonts/LICENSE.txt). The badges and styles started from designs made with Google Stitch.
 
 <sub>Not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic.</sub>

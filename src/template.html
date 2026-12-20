@@ -1,153 +1,221 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-style="zine">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <!-- No external requests: everything this page needs is in this file. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:">
 <title>Claude Code Wrapped</title>
 <style>
+/*__FONTS__*/
+  /* Four styles, picked with html[data-style]. Each sets the same variables. */
   :root {
-    --bg: #14121f;
-    --panel: #1d1a2c;
-    --line: #2c2843;
-    --ink: #f4f1ea;
-    --ink-2: #a9a4bd;
-    --ink-3: #77728c;
-    --accent: #ff7a59;
-    --accent-muted: #7d4a3f;
-    --lime: #c6f35e;
-    --radius: 20px;
-    --font: "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --mono-fallback: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+    --sans-fallback: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --serif-fallback: Georgia, "Times New Roman", serif;
   }
+  html, html[data-style="zine"] {
+    color-scheme: light;
+    --bg: #F6F1E7; --panel: #EFE9DC; --line: #C5BEB0; --rule: #162C5B;
+    --ink: #1D1C16; --head: #162C5B; --ink-2: #494740; --ink-3: #66625A;
+    --accent: #B72216; --on-accent: #FFFFFF;
+    --bar: #162C5B; --on-bar: #FFFFFF; --bar-hi: #B72216;
+    --accent-2: #E3A824; --on-accent-2: #1D1C16; --pos: #162C5B; --neg: #B72216;
+    --radius: 4px; --btn-radius: 4px; --hw: 800;
+    --f-display: "Bricolage Grotesque", var(--sans-fallback);
+    --f-body: "Bricolage Grotesque", var(--sans-fallback);
+    --f-sub: "DM Serif Text", var(--serif-fallback);
+    --f-mono: "DM Mono", var(--mono-fallback);
+    --tile-border: 2px solid var(--rule); --tile-shadow: 5px 5px 0 var(--accent-2);
+    --frame-shadow: 10px 10px 0 var(--head);
+    --page: radial-gradient(rgba(22, 44, 91, .08) 1px, transparent 1.4px) 0 0 / 18px 18px, var(--bg);
+  }
+  html[data-style="parchment"] {
+    color-scheme: light;
+    --bg: #FAF9F5; --panel: #F0EEE6; --line: #D5D0C3; --rule: #D5D0C3;
+    --ink: #191918; --head: #191918; --ink-2: #5C5A54; --ink-3: #6E6B63;
+    --accent: #B04E2A; --on-accent: #FFFFFF;
+    --bar: #3A3833; --on-bar: #FAF9F5; --bar-hi: #B04E2A;
+    --accent-2: #7C8B4A; --on-accent-2: #FFFFFF; --pos: #556B2F; --neg: #B04E2A;
+    --radius: 14px; --btn-radius: 999px; --hw: 600;
+    --f-display: "Newsreader", var(--serif-fallback);
+    --f-body: "Lato", var(--sans-fallback);
+    --f-sub: "Newsreader", var(--serif-fallback);
+    --f-mono: "Spline Sans Mono", var(--mono-fallback);
+    --tile-border: 1px solid var(--line); --tile-shadow: none;
+    --frame-shadow: 0 24px 60px rgba(60, 50, 30, .16), 0 0 0 1px var(--line);
+    --page: var(--bg);
+  }
+  html[data-style="ember"] {
+    color-scheme: dark;
+    --bg: #161513; --panel: #201E1B; --line: #38352F; --rule: #38352F;
+    --ink: #F6F2EA; --head: #F6F2EA; --ink-2: #B6B0A3; --ink-3: #928C80;
+    --accent: #E58A62; --on-accent: #1A100B;
+    --bar: #6F6A60; --on-bar: #F6F2EA; --bar-hi: #E58A62;
+    --accent-2: #B8C27C; --on-accent-2: #161513; --pos: #B8C27C; --neg: #E58A62;
+    --radius: 14px; --btn-radius: 999px; --hw: 600;
+    --f-display: "Newsreader", var(--serif-fallback);
+    --f-body: "Lato", var(--sans-fallback);
+    --f-sub: "Newsreader", var(--serif-fallback);
+    --f-mono: "Spline Sans Mono", var(--mono-fallback);
+    --tile-border: 1px solid var(--line); --tile-shadow: none;
+    --frame-shadow: 0 30px 80px rgba(0, 0, 0, .5), 0 0 0 1px var(--line);
+    --page: var(--bg);
+  }
+  html[data-style="telemetry"] {
+    color-scheme: dark;
+    --bg: #0B0E14; --panel: #121722; --line: #242E42; --rule: #2E3A52;
+    --ink: #F1F5F9; --head: #F1F5F9; --ink-2: #94A3B8; --ink-3: #7A889C;
+    --accent: #F59E0B; --on-accent: #0B0E14;
+    --bar: #22D3EE; --on-bar: #0B0E14; --bar-hi: #F59E0B;
+    --accent-2: #22D3EE; --on-accent-2: #0B0E14; --pos: #22D3EE; --neg: #F59E0B;
+    --radius: 0px; --btn-radius: 0px; --hw: 700;
+    --f-display: "Space Grotesk", var(--sans-fallback);
+    --f-body: "Space Grotesk", var(--sans-fallback);
+    --f-sub: "Space Grotesk", var(--sans-fallback);
+    --f-mono: "Space Mono", var(--mono-fallback);
+    --tile-border: 1px solid var(--rule); --tile-shadow: none;
+    --frame-shadow: 0 0 0 1px var(--rule), 0 30px 80px rgba(0, 0, 0, .55);
+    --page: linear-gradient(rgba(36, 46, 66, .45) 1px, transparent 1px) 0 0 / 64px 64px,
+            linear-gradient(90deg, rgba(36, 46, 66, .45) 1px, transparent 1px) 0 0 / 64px 64px, var(--bg);
+  }
+
   * { box-sizing: border-box; }
-  html { scroll-snap-type: y proximity; scroll-behavior: smooth; background: var(--bg); }
-  body { margin: 0; color: var(--ink); font-family: var(--font); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  html { scroll-snap-type: y proximity; scroll-behavior: smooth; background: var(--page); background-attachment: fixed; }
+  body { margin: 0; color: var(--ink); font-family: var(--f-body); line-height: 1.45; -webkit-font-smoothing: antialiased; }
   main { overflow-x: clip; }
   a { color: var(--ink); text-underline-offset: 3px; }
   a:hover { color: var(--accent); }
 
-  .slide {
-    position: relative; min-height: 100svh; padding: 12vh 7vw; display: grid; align-content: center;
-    scroll-snap-align: start; isolation: isolate;
-  }
-  .slide::before {
-    content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
-    background: radial-gradient(45% 28% at var(--gx, 80%) var(--gy, 30%), rgba(255, 122, 89, .16), transparent 100%),
-                radial-gradient(35% 25% at var(--hx, 10%) var(--hy, 70%), rgba(198, 243, 94, .07), transparent 100%);
-    /* Glow centers stay 30-70% down the box so no glow is cut off at its edge. */
-  }
-  .slide:nth-of-type(2n)::before { --gx: 15%; --gy: 35%; --hx: 90%; --hy: 68%; }
-  .slide:nth-of-type(3n)::before { --gx: 60%; --gy: 66%; --hx: 85%; --hy: 32%; }
+  .slide { position: relative; min-height: 100svh; padding: 12vh 7vw; display: grid; align-content: center; scroll-snap-align: start; }
   .inner { width: 100%; max-width: 1040px; margin: 0 auto; }
 
-  .kicker { font-size: .8rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 1.2rem; }
-  .kicker b { color: var(--lime); font-weight: 600; }
-  h1 { font-size: clamp(2.6rem, 7.5vw, 6rem); line-height: .98; letter-spacing: -.035em; margin: 0; font-weight: 800; }
-  h2 { font-size: clamp(1.6rem, 3.6vw, 2.6rem); line-height: 1.08; letter-spacing: -.025em; margin: 0 0 2rem; font-weight: 750; }
-  .hero { font-size: clamp(4.5rem, 16vw, 11rem); line-height: .9; letter-spacing: -.05em; font-weight: 800; margin: 0; }
-  .hero { padding-bottom: .08em; } /* room for descenders like the "p" in 10pm */
+  .kicker { font-family: var(--f-mono); font-size: .8rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 1.4rem; }
+  .kicker b { color: var(--accent); font-weight: 500; }
+  h1, h2, .hero { font-family: var(--f-display); color: var(--head); font-weight: var(--hw); }
+  h1 { font-size: clamp(2.6rem, 7.5vw, 6rem); line-height: .98; letter-spacing: -.03em; margin: 0; }
+  h2 { font-size: clamp(1.6rem, 3.6vw, 2.6rem); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 2rem; }
+  .hero { font-size: clamp(4.5rem, 16vw, 11rem); line-height: .9; letter-spacing: -.045em; margin: 0; padding-bottom: .08em; font-variant-numeric: tabular-nums; }
   .split .hero { font-size: clamp(4rem, 9vw, 8.5rem); }
-  .hero small { font-size: .32em; letter-spacing: -.02em; font-weight: 700; color: var(--ink-2); margin-left: .15em; }
+  .hero small { font-size: .32em; letter-spacing: -.01em; color: var(--ink-2); margin-left: .15em; }
   .lede { font-size: clamp(1.05rem, 1.8vw, 1.35rem); color: var(--ink-2); max-width: 38ch; margin: 1.2rem 0 0; }
-  .lede strong { color: var(--ink); font-weight: 650; }
+  .lede strong { color: var(--ink); font-weight: 700; }
   .accent { color: var(--accent); }
   .muted { color: var(--ink-3); }
 
-  .scroll-hint { position: absolute; bottom: 5vh; left: 7vw; font-size: .85rem; color: var(--ink-3); display: flex; gap: .5rem; align-items: center; }
+  /* Zine: stamped labels, misregistered ink, scribbled underlines */
+  html[data-style="zine"] .kicker { display: inline-block; color: var(--accent); border: 2px solid currentColor; padding: .3em .7em; rotate: -1.5deg; }
+  html[data-style="zine"] h1, html[data-style="zine"] .hero { text-shadow: 3px 3px 0 rgba(183, 34, 22, .26); }
+  html[data-style="zine"] h2 { font-family: var(--f-sub); font-weight: 400; letter-spacing: -.01em; }
+  html[data-style="zine"] .accent { text-decoration: underline wavy var(--accent-2); text-decoration-thickness: .08em; text-underline-offset: .14em; text-decoration-skip-ink: none; }
+  /* Parchment and Ember: calm serif headlines */
+  html[data-style="parchment"] .accent, html[data-style="ember"] .accent { font-style: italic; }
+  /* Telemetry: readout labels */
+  html[data-style="telemetry"] .kicker { color: var(--accent-2); }
+  html[data-style="telemetry"] .kicker::before { content: "// "; color: var(--ink-3); }
+
+  .scroll-hint { position: absolute; bottom: 5vh; left: 7vw; font-family: var(--f-mono); font-size: .8rem; color: var(--ink-3); display: flex; gap: .5rem; align-items: center; }
   .scroll-hint span { display: inline-block; animation: bob 2s ease-in-out infinite; }
   @keyframes bob { 50% { transform: translateY(5px); } }
 
   /* Stat tiles */
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-top: 3rem; }
-  .tile { background: var(--panel); border-radius: var(--radius); padding: 1.3rem 1.4rem; }
-  .tile .label { font-size: .9rem; color: var(--ink-2); }
-  .tile .value { font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 750; letter-spacing: -.03em; margin-top: .2rem; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; margin-top: 3rem; }
+  .tile { position: relative; background: var(--panel); border: var(--tile-border); box-shadow: var(--tile-shadow); border-radius: var(--radius); padding: 1.3rem 1.4rem; }
+  .tile .label { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+  .tile .value { font-family: var(--f-display); font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: var(--hw); letter-spacing: -.02em; margin-top: .3rem; color: var(--head); font-variant-numeric: tabular-nums; }
+  html[data-style="zine"] .tile:nth-child(2) { rotate: .6deg; }
+  html[data-style="zine"] .tile:nth-child(3) { rotate: -.5deg; }
+  html[data-style="telemetry"] .tile::before, html[data-style="telemetry"] .tile::after { content: ""; position: absolute; width: 10px; height: 10px; border: 0 solid var(--accent-2); }
+  html[data-style="telemetry"] .tile::before { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+  html[data-style="telemetry"] .tile::after { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
 
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 5vw; align-items: center; }
   .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem 5vw; }
   @media (max-width: 760px) { .split { grid-template-columns: 1fr; gap: 3rem; } }
 
-  /* Hour-of-day columns: single series, favorite hour in full accent */
+  /* Hour-of-day columns: one color, favorite hour in the highlight color */
   .hours { position: relative; }
   .hours-plot { position: relative; height: 210px; display: grid; grid-template-columns: repeat(24, 1fr); align-items: end; border-bottom: 1px solid var(--line); }
-  .hours-plot .gl { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); pointer-events: none; }
+  .hours-plot .gl { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line); pointer-events: none; }
   .col { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: center; cursor: default; outline: none; }
-  .col .bar { width: min(18px, calc(100% - 2px)); background: var(--accent-muted); border-radius: 4px 4px 0 0; height: 0; transition: height .9s cubic-bezier(.2,.8,.2,1); }
-  .col.fav .bar { background: var(--accent); }
-  .col:hover .bar, .col:focus-visible .bar { filter: brightness(1.25); }
+  .col .bar { width: min(18px, calc(100% - 2px)); background: var(--bar); border-radius: min(var(--radius), 4px) min(var(--radius), 4px) 0 0; height: 0; transition: height .9s cubic-bezier(.2,.8,.2,1); }
+  .col.fav .bar { background: var(--bar-hi); }
+  .col:hover .bar, .col:focus-visible .bar { opacity: .8; }
   .col:focus-visible { box-shadow: inset 0 0 0 2px var(--ink-2); border-radius: 6px; }
   .col .zero { width: min(18px, calc(100% - 2px)); height: 2px; background: var(--line); border-radius: 1px; }
-  .fav-label { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: .8rem; font-weight: 650; color: var(--ink); white-space: nowrap; }
-  .hours-axis { display: grid; grid-template-columns: repeat(24, 1fr); margin-top: .5rem; font-size: .75rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .fav-label { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-family: var(--f-mono); font-size: .78rem; font-weight: 500; color: var(--ink); white-space: nowrap; }
+  .hours-axis { display: grid; grid-template-columns: repeat(24, 1fr); margin-top: .5rem; font-family: var(--f-mono); font-size: .72rem; color: var(--ink-3); }
   .hours-axis span { text-align: center; }
 
-  .tip { position: fixed; z-index: 10; pointer-events: none; background: #0b0a12; border: 1px solid var(--line); color: var(--ink); padding: .45rem .65rem; border-radius: 10px; font-size: .85rem; white-space: nowrap; opacity: 0; transform: translate(-50%, calc(-100% - 10px)); transition: opacity .12s; }
+  .tip { position: fixed; z-index: 30; pointer-events: none; background: var(--ink); color: var(--bg); padding: .45rem .65rem; border-radius: min(var(--radius), 8px); font-family: var(--f-mono); font-size: .8rem; white-space: nowrap; opacity: 0; transform: translate(-50%, calc(-100% - 10px)); transition: opacity .12s; }
   .tip.show { opacity: 1; }
-  .tip b { font-weight: 650; }
+  .tip b { font-weight: 500; }
 
   /* Weekday / weekend: tall segmented bar */
   .seg { display: flex; gap: 2px; height: 28px; margin-top: 2.2rem; }
-  .seg div { border-radius: 4px; display: flex; align-items: center; padding: 0 .6rem; font-size: .8rem; font-weight: 650; color: #1a0f0b; min-width: 0; overflow: visible; white-space: nowrap; }
-  .seg .wd { background: var(--accent); }
-  .seg .we { background: var(--lime); }
+  .seg div { border-radius: min(var(--radius), 4px); display: flex; align-items: center; padding: 0 .6rem; font-family: var(--f-mono); font-size: .78rem; font-weight: 500; min-width: 0; white-space: nowrap; }
+  .seg .wd { background: var(--bar); color: var(--on-bar); }
+  .seg .we { background: var(--accent-2); color: var(--on-accent-2); }
   .legend { display: flex; gap: 1.2rem; margin-top: .7rem; font-size: .85rem; color: var(--ink-2); }
-  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: .4rem; vertical-align: -1px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: .4rem; vertical-align: -1px; }
 
-  /* Horizontal bar lists: single series, value at the tip */
+  /* Horizontal bar lists: one color, the top item highlighted, value at the tip */
   .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.05rem; }
   .bars li { display: grid; gap: .4rem; }
   .bars .row { display: flex; align-items: baseline; gap: .6rem; font-size: 1.02rem; }
-  .bars .rank { color: var(--ink-3); font-variant-numeric: tabular-nums; width: 1.2em; }
-  .bars .name { font-weight: 600; overflow-wrap: anywhere; }
-  .bars .track { display: flex; align-items: center; gap: .6rem; padding-left: 1.8em; }
-  .bars .fill { height: 16px; width: 0; min-width: 4px; background: var(--accent); border-radius: 0 4px 4px 0; transition: width 1s cubic-bezier(.2,.8,.2,1); }
-  .bars .val { font-size: .9rem; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bars .rank { font-family: var(--f-mono); font-size: .85rem; color: var(--ink-3); width: 1.4em; }
+  .bars .name { font-weight: 700; overflow-wrap: anywhere; }
+  .bars .track { display: flex; align-items: center; gap: .6rem; padding-left: 2em; }
+  .bars .fill { height: 16px; width: 0; min-width: 4px; background: var(--bar); border-radius: 0 min(var(--radius), 4px) min(var(--radius), 4px) 0; transition: width 1s cubic-bezier(.2,.8,.2,1); }
+  .bars li:first-child .fill { background: var(--bar-hi); }
+  .bars .val { font-family: var(--f-mono); font-size: .85rem; color: var(--ink-2); white-space: nowrap; }
   .bars.big .name { font-size: 1.25rem; }
   .bars.big .fill { height: 22px; }
 
   .note { font-size: .85rem; color: var(--ink-3); margin-top: 1.6rem; max-width: 60ch; }
   .lines { display: flex; gap: 2.5rem; flex-wrap: wrap; margin-top: 2.5rem; }
-  .lines div { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 750; letter-spacing: -.03em; }
-  .lines .add { color: var(--lime); }
-  .lines .rem { color: var(--accent); }
-  .lines span { display: block; font-size: .9rem; font-weight: 500; color: var(--ink-2); letter-spacing: 0; }
+  .lines div { font-family: var(--f-display); font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: var(--hw); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .lines .add { color: var(--pos); }
+  .lines .rem { color: var(--neg); }
+  .lines span { display: block; font-family: var(--f-body); font-size: .9rem; font-weight: 400; color: var(--ink-2); letter-spacing: 0; }
 
   /* Personality reveal */
   .persona { text-align: center; justify-items: center; }
-  .persona .emoji { font-size: clamp(5rem, 15vw, 9rem); line-height: 1; margin-bottom: 1.5rem; filter: drop-shadow(0 10px 40px rgba(255,122,89,.35)); }
-  .persona h1 { background: linear-gradient(100deg, var(--ink) 20%, var(--accent) 60%, var(--lime)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .persona .badge { width: clamp(9rem, 22vw, 13rem); height: auto; display: block; margin: 0 auto 1.6rem; }
+  html[data-style="zine"] .persona .badge { rotate: -4deg; }
+  .persona h1 { color: var(--accent); }
   .persona .lede { margin-left: auto; margin-right: auto; text-align: center; }
 
   details { margin-top: 1.4rem; font-size: .85rem; color: var(--ink-2); }
   summary { cursor: pointer; width: max-content; }
-  table { border-collapse: collapse; margin-top: .8rem; font-variant-numeric: tabular-nums; }
+  table { border-collapse: collapse; margin-top: .8rem; font-family: var(--f-mono); font-size: .8rem; }
   td, th { padding: .2rem 1rem .2rem 0; text-align: left; font-weight: 400; }
   th { color: var(--ink-3); }
 
   /* Share card */
   .share { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5vw; align-items: center; }
   @media (max-width: 760px) { .share { grid-template-columns: 1fr; } }
-  .card-frame { width: 100%; max-width: 440px; justify-self: center; aspect-ratio: 1080 / 1350; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 0 1px var(--line); }
+  .card-frame { width: 100%; max-width: 440px; justify-self: center; aspect-ratio: 1080 / 1350; border-radius: min(var(--radius), 18px); overflow: hidden; box-shadow: var(--frame-shadow); }
+  html[data-style="zine"] .card-frame { border: 2px solid var(--head); rotate: 1.2deg; }
   .card-frame canvas { width: 100%; height: 100%; display: block; }
-  .btn { margin-top: 2rem; display: inline-flex; align-items: center; gap: .6rem; font: inherit; font-weight: 650; font-size: 1.05rem; color: #1a0f0b; background: var(--accent); border: 0; border-radius: 999px; padding: .9rem 1.5rem; cursor: pointer; transition: transform .15s, filter .15s; }
-  .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn { margin-top: 2rem; display: inline-flex; align-items: center; gap: .6rem; font: inherit; font-weight: 700; font-size: 1.05rem; color: var(--on-accent); background: var(--accent); border: 0; border-radius: var(--btn-radius); padding: .9rem 1.5rem; cursor: pointer; transition: transform .12s, box-shadow .12s, opacity .12s; }
+  .btn:hover { transform: translateY(-1px); }
   .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .btn:disabled { opacity: .6; cursor: progress; }
+  html[data-style="zine"] .btn { border: 2px solid var(--head); box-shadow: 4px 4px 0 var(--head); }
+  html[data-style="zine"] .btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--head); }
+  html[data-style="zine"] .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--head); }
+  html[data-style="telemetry"] .btn { font-family: var(--f-mono); text-transform: uppercase; letter-spacing: .06em; font-size: .9rem; }
 
   .who { display: grid; gap: 1rem; margin-top: 2rem; max-width: 26rem; }
   .who label.field { display: grid; gap: .4rem; font-size: .9rem; color: var(--ink-2); }
-  .who input[type=text] {
-    font: inherit; font-size: 1rem; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
-    border-radius: 10px; padding: .7rem .9rem; outline: none;
-  }
+  .who input[type=text] { font: inherit; font-size: 1rem; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: min(var(--radius), 10px); padding: .7rem .9rem; outline: none; }
+  html[data-style="zine"] .who input[type=text] { border: 2px solid var(--head); background: #FFFDF8; }
   .who input[type=text]:focus-visible { border-color: var(--accent); }
   .photo-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-  .file-btn {
-    display: inline-flex; align-items: center; gap: .5rem; font-size: .95rem; font-weight: 600; color: var(--ink);
-    border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: .55rem 1rem; cursor: pointer;
-  }
+  .file-btn { display: inline-flex; align-items: center; gap: .5rem; font-size: .95rem; font-weight: 700; color: var(--ink); border: 1px solid var(--line); background: var(--panel); border-radius: var(--btn-radius); padding: .55rem 1rem; cursor: pointer; }
+  html[data-style="zine"] .file-btn { border: 2px solid var(--head); }
   .file-btn:hover { border-color: var(--ink-3); }
   .file-btn:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
   .link-btn { font: inherit; font-size: .9rem; color: var(--ink-2); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -156,18 +224,23 @@
   .who .note { margin-top: 0; }
 
   footer.slide { min-height: 70svh; }
-  .repo-link {
-    display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin-top: 2.4rem;
-    padding: .85rem 1.2rem; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
-    font-size: 1rem; color: var(--ink); text-decoration: none; transition: border-color .15s, transform .15s;
-  }
+  .repo-link { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin-top: 2.4rem; padding: .85rem 1.2rem; border: var(--tile-border); border-radius: var(--radius); background: var(--panel); font-size: 1rem; color: var(--ink); text-decoration: none; transition: border-color .15s, transform .15s; }
   .repo-link:hover { border-color: var(--accent); color: var(--ink); transform: translateY(-1px); }
   .repo-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-  .repo-link b { font-weight: 650; }
-  .repo-star { color: var(--lime); }
-  .repo-url { color: var(--ink-3); font-size: .9rem; }
+  .repo-link b { font-weight: 700; }
+  .repo-star { color: var(--accent); }
+  .repo-url { font-family: var(--f-mono); color: var(--ink-3); font-size: .85rem; }
   .foot { margin-top: 2rem; font-size: .85rem; color: var(--ink-3); display: flex; gap: 1.5rem; flex-wrap: wrap; }
-  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .9em; background: var(--panel); padding: .1rem .4rem; border-radius: 6px; }
+  code { font-family: var(--f-mono); font-size: .88em; background: var(--panel); border: 1px solid var(--line); padding: .05rem .35rem; border-radius: min(var(--radius), 6px); }
+
+  /* Style picker */
+  .styles { position: fixed; top: 14px; right: 14px; z-index: 20; display: flex; gap: 2px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; font-family: var(--f-mono); box-shadow: 0 6px 20px rgba(0, 0, 0, .12); }
+  .styles button { display: flex; align-items: center; gap: .45rem; font: inherit; font-size: .72rem; letter-spacing: .03em; color: var(--ink-2); background: none; border: 0; border-radius: 999px; padding: .35rem .7rem .35rem .4rem; cursor: pointer; }
+  .styles button:hover { color: var(--ink); }
+  .styles button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .styles button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .styles .sw { width: 16px; height: 16px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .45); }
+  @media (max-width: 700px) { .styles .lbl { display: none; } .styles button { padding: .4rem; } }
 
   .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
   .reveal.in { opacity: 1; transform: none; }
@@ -182,6 +255,7 @@
   /* Screenshot mode (#shot=N): everything already revealed, no motion. */
   html.shot { scroll-snap-type: none; scroll-behavior: auto; }
   html.shot *, html.shot *::before { transition: none !important; animation: none !important; }
+  html.shot .styles, html.card-only .styles { display: none; }
   html.card-only body { margin: 0; overflow: hidden; }
   html.card-only canvas { display: block; width: 1080px; height: 1350px; }
 </style>
@@ -193,6 +267,86 @@
 <script>
 "use strict";
 const V = /*__VIEW__*/null;
+
+// ---------- Styles ----------
+// The page colors and fonts live in CSS (html[data-style]); this is what the
+// picker and the canvas card need on top of that.
+const STYLES = {
+  zine:      { label: "Zine",      swatch: ["#F6F1E7", "#B72216"], badge: ["#F6F1E7", "#162C5B", "#B72216", "#E3A824"],
+               display: '"Bricolage Grotesque"', body: '"Bricolage Grotesque"', mono: '"DM Mono"', hw: 800 },
+  parchment: { label: "Parchment", swatch: ["#FAF9F5", "#B04E2A"], badge: ["#FAF9F5", "#191918", "#B04E2A", "#D9A55B"],
+               display: '"Newsreader"', body: '"Lato"', mono: '"Spline Sans Mono"', hw: 600 },
+  ember:     { label: "Ember",     swatch: ["#161513", "#E58A62"], badge: ["#2A2723", "#F6F2EA", "#E58A62", "#D9B45B"],
+               display: '"Newsreader"', body: '"Lato"', mono: '"Spline Sans Mono"', hw: 600 },
+  telemetry: { label: "Telemetry", swatch: ["#0B0E14", "#22D3EE"], badge: ["#121722", "#22D3EE", "#F59E0B", "#334766"],
+               display: '"Space Grotesk"', body: '"Space Grotesk"', mono: '"Space Mono"', hw: 700 },
+};
+const STYLE_KEY = "claude-code-wrapped-style";
+let currentStyle = "zine";
+const onStyleChange = [];
+
+// Personality badges (from the Stitch zine set), recolored per style:
+// {P} paper, {I} ink, {R} second ink, {G} third ink.
+const BADGES = {
+  "night-shift": '<circle cx="70" cy="70" r="62" fill="{P}" stroke="{I}" stroke-width="4"></circle><circle cx="70" cy="70" r="54" fill="none" stroke="{I}" stroke-width="1.5" stroke-dasharray="4 4"></circle><path d="M84 42a28 28 0 1 0 18 46 22 22 0 1 1-18-46z" fill="{I}"></path><circle cx="96" cy="48" r="5" fill="{G}"></circle><rect x="48" y="84" width="20" height="6" rx="2" fill="{R}"></rect><path d="M38 78l8 6-8 6" fill="none" stroke="{R}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>',
+  "bash-goblin": '<rect x="14" y="20" width="112" height="100" rx="14" fill="{P}" stroke="{I}" stroke-width="4"></rect><path d="M34 32l-10-16 18 8z" fill="{R}" stroke="{I}" stroke-width="2.5" stroke-linejoin="round"></path><path d="M106 32l10-16-18 8z" fill="{R}" stroke="{I}" stroke-width="2.5" stroke-linejoin="round"></path><rect x="26" y="42" width="88" height="64" rx="6" fill="{I}"></rect><path d="M42 64l14 10-14 10" fill="none" stroke="{G}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path><line x1="66" y1="84" x2="96" y2="84" stroke="{R}" stroke-width="6" stroke-linecap="round"></line>',
+  "weekend-warrior": '<polygon points="70,10 88,24 110,20 116,42 132,58 122,78 130,98 110,112 102,130 80,124 60,132 42,118 20,122 16,100 6,80 18,60 10,40 30,28 40,12 60,18" fill="{G}" stroke="{I}" stroke-width="3.5" stroke-linejoin="round"></polygon><rect x="40" y="38" width="60" height="62" rx="4" fill="{P}" stroke="{I}" stroke-width="3.5"></rect><rect x="40" y="38" width="60" height="18" fill="{R}"></rect><path d="M74 60L58 80h14l-4 16 18-22H72z" fill="{I}"></path>',
+  "marathoner": '<circle cx="70" cy="74" r="52" fill="{P}" stroke="{I}" stroke-width="4"></circle><rect x="60" y="12" width="20" height="10" rx="2" fill="{R}" stroke="{I}" stroke-width="2.5"></rect><line x1="98" y1="28" x2="108" y2="20" stroke="{I}" stroke-width="4" stroke-linecap="round"></line><circle cx="70" cy="74" r="40" fill="none" stroke="{R}" stroke-width="3" stroke-dasharray="180 60"></circle><line x1="70" y1="74" x2="70" y2="44" stroke="{I}" stroke-width="4.5" stroke-linecap="round"></line><line x1="70" y1="74" x2="94" y2="86" stroke="{R}" stroke-width="4.5" stroke-linecap="round"></line><circle cx="70" cy="74" r="6" fill="{G}" stroke="{I}" stroke-width="2.5"></circle>',
+  "refactorer": '<rect x="16" y="16" width="108" height="108" rx="54" fill="{P}" stroke="{I}" stroke-width="4"></rect><rect x="24" y="24" width="92" height="92" rx="46" fill="none" stroke="{R}" stroke-width="2.5" stroke-dasharray="6 4"></rect><rect x="38" y="44" width="36" height="8" rx="2" fill="{R}"></rect><rect x="50" y="60" width="52" height="8" rx="2" fill="{I}"></rect><rect x="38" y="76" width="44" height="8" rx="2" fill="{G}"></rect><path d="M88 32l18 18-38 38-20 4 4-20z" fill="{P}" stroke="{I}" stroke-width="3.5" stroke-linejoin="round"></path><path d="M82 38l18 18" stroke="{R}" stroke-width="4"></path>',
+  "explorer": '<circle cx="70" cy="70" r="56" fill="{P}" stroke="{I}" stroke-width="4"></circle><circle cx="70" cy="70" r="44" fill="{G}" stroke="{I}" stroke-width="2"></circle><polygon points="70,28 82,62 112,70 82,78 70,112 58,78 28,70 58,62" fill="{P}" stroke="{I}" stroke-width="3" stroke-linejoin="round"></polygon><polygon points="70,28 82,62 70,70" fill="{R}"></polygon><polygon points="70,112 58,78 70,70" fill="{I}"></polygon><circle cx="70" cy="70" r="6" fill="{I}"></circle>',
+  "builder": '<rect x="16" y="16" width="108" height="108" rx="12" fill="{P}" stroke="{I}" stroke-width="4"></rect><rect x="30" y="84" width="38" height="20" fill="{I}"></rect><rect x="72" y="84" width="38" height="20" fill="{R}"></rect><rect x="50" y="60" width="40" height="20" fill="{G}" stroke="{I}" stroke-width="2.5"></rect><rect x="30" y="36" width="36" height="20" fill="{R}"></rect><path d="M84 32v24m-10-12h20" stroke="{I}" stroke-width="5" stroke-linecap="round"></path>',
+  "early-bird": '<circle cx="70" cy="70" r="56" fill="{P}" stroke="{I}" stroke-width="4"></circle><path d="M24 84h92" stroke="{I}" stroke-width="4" stroke-linecap="round"></path><path d="M40 84a30 30 0 0 1 60 0z" fill="{G}" stroke="{I}" stroke-width="3"></path><line x1="70" y1="30" x2="70" y2="44" stroke="{R}" stroke-width="4" stroke-linecap="round"></line><line x1="40" y1="42" x2="49" y2="52" stroke="{R}" stroke-width="4" stroke-linecap="round"></line><line x1="100" y1="42" x2="91" y2="52" stroke="{R}" stroke-width="4" stroke-linecap="round"></line><rect x="46" y="92" width="48" height="10" rx="2" fill="{I}"></rect>',
+  "collaborator": '<circle cx="70" cy="70" r="56" fill="{P}" stroke="{I}" stroke-width="4"></circle><rect x="28" y="42" width="52" height="36" rx="8" fill="{I}"></rect><polygon points="38,78 38,92 52,78" fill="{I}"></polygon><rect x="60" y="62" width="52" height="36" rx="8" fill="{R}" stroke="{P}" stroke-width="2.5"></rect><polygon points="102,98 102,110 88,98" fill="{R}"></polygon><circle cx="46" cy="60" r="3.5" fill="{G}"></circle><circle cx="58" cy="60" r="3.5" fill="{G}"></circle><line x1="74" y1="80" x2="98" y2="80" stroke="{P}" stroke-width="3.5" stroke-linecap="round"></line>',
+};
+
+function badgeSrc(id, style) {
+  const [P, I, R, G] = STYLES[style].badge;
+  const body = (BADGES[id] || BADGES.collaborator).replace(/\{P\}/g, P).replace(/\{I\}/g, I).replace(/\{R\}/g, R).replace(/\{G\}/g, G);
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="560" height="560">${body}</svg>`);
+}
+const badgeImages = {};
+function badgeImage(id, style) {
+  const key = style + ":" + id;
+  return (badgeImages[key] ??= new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = badgeSrc(id, style);
+  }));
+}
+function fontsFor(style) {
+  const S = STYLES[style];
+  if (!document.fonts || !document.fonts.load) return Promise.resolve();
+  return Promise.all([`${S.hw} 60px ${S.display}`, `400 28px ${S.body}`, `700 28px ${S.body}`, `400 24px ${S.mono}`]
+    .map((f) => document.fonts.load(f).catch(() => null)));
+}
+
+function setStyle(name, save) {
+  if (!STYLES[name]) name = "zine";
+  currentStyle = name;
+  document.documentElement.dataset.style = name;
+  if (save) { try { localStorage.setItem(STYLE_KEY, name); } catch {} }
+  document.querySelectorAll(".styles button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.style === name)));
+  onStyleChange.forEach((f) => f(name));
+}
+
+function initialStyle(hashStyle) {
+  if (STYLES[hashStyle]) return hashStyle;
+  if (V && STYLES[V.style]) return V.style;
+  try { const saved = localStorage.getItem(STYLE_KEY); if (STYLES[saved]) return saved; } catch {}
+  return "zine";
+}
+
+function stylePicker() {
+  return h("div", { class: "styles", role: "group", "aria-label": "Report style" },
+    Object.entries(STYLES).map(([key, st]) => {
+      const b = h("button", { type: "button", "data-style": key, "aria-pressed": String(key === currentStyle), title: st.label + " style" },
+        h("span", { class: "sw", "aria-hidden": "true", style: `background:linear-gradient(135deg, ${st.swatch[0]} 50%, ${st.swatch[1]} 50%)` }),
+        h("span", { class: "lbl" }, st.label));
+      b.addEventListener("click", () => setStyle(key, true));
+      return b;
+    }));
+}
 
 // Tiny DOM helper: all text goes in through textContent, never innerHTML.
 function h(tag, attrs, ...kids) {
@@ -254,7 +408,7 @@ function hoursChart(r) {
 function render() {
   const app = document.getElementById("app");
   if (!V || V.empty) {
-    app.append(slide("", h("p", { class: "kicker" }, "claude-code-wrapped"), h("h1", null, "No activity found"),
+    app.append(slide("", h("p", { class: "kicker" }, "Claude Code Wrapped"), h("h1", null, "No activity found"),
       h("p", { class: "lede" }, "There was no Claude Code activity in this date range.")));
     return;
   }
@@ -263,7 +417,7 @@ function render() {
 
   // 1. Intro
   const intro = slide("",
-    reveal(h("p", { class: "kicker" }, h("b", null, "✦"), " claude-code-wrapped")),
+    reveal(h("p", { class: "kicker" }, "Claude Code Wrapped")),
     reveal(h("h1", null, V.title), 1),
     reveal(h("p", { class: "lede" }, V.rangeText ? `${V.rangeText} · scroll to unwrap it` : "Scroll to unwrap it"), 2));
   intro.append(h("div", { class: "scroll-hint", "aria-hidden": "true" }, h("span", null, "↓"), "scroll"));
@@ -302,8 +456,8 @@ function render() {
         h("div", { class: "seg", role: "img", "aria-label": `Weekdays ${r.weekend.weekdayPct}%, weekends ${r.weekend.weekendPct}%` },
           r.weekend.weekdayPct ? h("div", { class: "wd", style: `flex:${r.weekend.weekdayPct}` }, r.weekend.weekdayPct >= 12 ? r.weekend.weekdayPct + "%" : "") : null,
           r.weekend.weekendPct ? h("div", { class: "we", style: `flex:${r.weekend.weekendPct}` }, r.weekend.weekendPct >= 12 ? r.weekend.weekendPct + "%" : "") : null),
-        h("div", { class: "legend" }, h("span", null, h("i", { style: "background:var(--accent)" }), "Weekdays"),
-          h("span", null, h("i", { style: "background:var(--lime)" }), "Weekends"))), 3));
+        h("div", { class: "legend" }, h("span", null, h("i", { style: "background:var(--bar)" }), "Weekdays"),
+          h("span", null, h("i", { style: "background:var(--accent-2)" }), "Weekends"))), 3));
     }
     out.push(slide("", h("div", { class: "split" }, left, right)));
   }
@@ -353,9 +507,10 @@ function render() {
 
   // 9. Personality
   const p = V.personality;
+  onStyleChange.push((st) => document.querySelectorAll("img.badge").forEach((img) => (img.src = badgeSrc(p.id, st))));
   out.push(slide("persona",
     reveal(h("p", { class: "kicker" }, "Your Claude Code personality")),
-    reveal(h("div", { class: "emoji", "aria-hidden": "true" }, p.emoji), 1),
+    reveal(h("img", { class: "badge", alt: "", "aria-hidden": "true", width: "208", height: "208", src: badgeSrc(p.id, currentStyle) }), 1),
     reveal(h("h1", null, p.name), 2),
     reveal(h("p", { class: "lede" }, p.reason), 3)));
 
@@ -369,7 +524,8 @@ function render() {
     // Optional name and photo. Both stay in this page: the photo is read
     // locally and only drawn onto the card.
     const who = { name: "", image: null };
-    const draw = () => drawCard(canvas, V, who);
+    const draw = () => paintCard(canvas, who);
+    onStyleChange.push(draw);
     const nameInput = h("input", { type: "text", maxlength: "32", placeholder: "e.g. Sam", autocomplete: "off", spellcheck: "false" });
     nameInput.addEventListener("input", () => { who.name = nameInput.value.trim(); draw(); });
     const fileInput = h("input", { type: "file", accept: "image/*", class: "sr-only" });
@@ -410,7 +566,7 @@ function render() {
         reveal(form, 3),
         reveal(btn, 3)),
       reveal(h("div", { class: "card-frame" }, canvas), 2))));
-    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(draw, draw);
+    draw();
   }
 
   // 11. Outro
@@ -430,31 +586,68 @@ function render() {
   out.push(foot);
 
   app.append(...out);
+  document.body.append(stylePicker());
+}
+
+// Draws the card once the style's fonts and badge are ready.
+async function paintCard(canvas, who = {}) {
+  const style = currentStyle;
+  const [img] = await Promise.all([badgeImage(V.personality.id, style), fontsFor(style)]);
+  if (style === currentStyle) drawCard(canvas, V, who, style, img);
 }
 
 // ---------- Share card (1080 x 1350) ----------
-const SANS = '"Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
-const EMOJI = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+const FALLBACK = '"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
 
-function drawCard(canvas, V, who = {}) {
+function drawCard(canvas, V, who = {}, style = currentStyle, badge = null) {
   const c = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height, P = 88;
+  const S = STYLES[style];
   const css = getComputedStyle(document.documentElement);
   const col = (name) => css.getPropertyValue(name).trim();
-  const ink = col("--ink"), ink2 = col("--ink-2"), ink3 = col("--ink-3"), accent = col("--accent"), lime = col("--lime");
-  const font = (weight, size, family = SANS) => (c.font = `${weight} ${size}px ${family}`);
+  const bg = col("--bg"), panel = col("--panel"), line = col("--line"), rule = col("--rule");
+  const ink = col("--ink"), head = col("--head"), ink2 = col("--ink-2"), ink3 = col("--ink-3");
+  const accent = col("--accent"), onAccent = col("--on-accent"), accent2 = col("--accent-2");
+  const DISPLAY = `${S.display}, ${FALLBACK}`, BODY = `${S.body}, ${FALLBACK}`, MONO = `${S.mono}, ui-monospace, Consolas, monospace`;
+  const font = (weight, size, family) => (c.font = `${weight} ${size}px ${family}`);
   const spacing = (px) => { if ("letterSpacing" in c) c.letterSpacing = px + "px"; };
+  const zine = style === "zine", tele = style === "telemetry";
+  const radius = zine ? 6 : tele ? 0 : 28;
 
-  // Background and glows
-  c.fillStyle = col("--bg");
+  // Background
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = bg;
   c.fillRect(0, 0, W, H);
-  const glow = (x, y, r, color) => {
-    const g = c.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, color); g.addColorStop(1, "rgba(0,0,0,0)");
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
+  if (zine) {
+    c.fillStyle = "rgba(22, 44, 91, 0.09)";
+    for (let y = 12; y < H; y += 24) for (let x = 12; x < W; x += 24) { c.beginPath(); c.arc(x, y, 1.7, 0, Math.PI * 2); c.fill(); }
+  } else if (tele) {
+    c.fillStyle = "rgba(36, 46, 66, 0.55)";
+    for (let x = 0; x < W; x += 60) c.fillRect(x, 0, 1, H);
+    for (let y = 0; y < H; y += 60) c.fillRect(0, y, W, 1);
+    reticles(c, 36, 36, W - 72, H - 72, 34, accent2, 3);
+  } else {
+    c.strokeStyle = line; c.lineWidth = 2;
+    c.strokeRect(36, 36, W - 72, H - 72);
+  }
+
+  // Kicker: a rubber stamp in the zine style, a plain mono label otherwise.
+  const kicker = (tele ? "// " : "") + V.card.kicker.toUpperCase();
+  const drawKicker = (x, y, size) => {
+    font(500, size, MONO); spacing(size * 0.16);
+    if (zine) {
+      const w = c.measureText(kicker).width;
+      c.save();
+      c.translate(x, y); c.rotate(-0.025);
+      c.strokeStyle = accent; c.lineWidth = 3;
+      c.strokeRect(-14, -size - 8, w + 26, size + 24);
+      c.fillStyle = accent; c.fillText(kicker, 0, 0);
+      c.restore();
+    } else {
+      c.fillStyle = tele ? accent2 : ink3; c.fillText(kicker, x, y);
+    }
+    spacing(0);
   };
-  glow(W * 0.85, H * 0.12, 620, "rgba(255,122,89,0.30)");
-  glow(W * 0.05, H * 0.92, 560, "rgba(198,243,94,0.12)");
 
   c.textBaseline = "alphabetic";
   const name = (who.name || "").trim();
@@ -465,87 +658,104 @@ function drawCard(canvas, V, who = {}) {
     c.save();
     c.beginPath(); c.arc(cx, cy, size / 2, 0, Math.PI * 2); c.closePath();
     if (who.image) {
-      c.clip();
+      c.save(); c.clip();
       const img = who.image, s = Math.min(img.naturalWidth, img.naturalHeight);
       c.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, ax, ay, size, size);
+      c.restore();
     } else {
       c.fillStyle = accent; c.fill();
-      font(800, 42); c.fillStyle = "#1a0f0b"; c.textAlign = "center"; c.textBaseline = "middle";
+      font(S.hw, 42, DISPLAY); c.fillStyle = onAccent; c.textAlign = "center"; c.textBaseline = "middle";
       c.fillText(initials(name), cx, cy + 2);
     }
+    if (zine || tele) { c.beginPath(); c.arc(cx, cy, size / 2, 0, Math.PI * 2); c.strokeStyle = zine ? head : accent2; c.lineWidth = zine ? 4 : 2; c.stroke(); }
     c.restore();
     c.textAlign = "left"; c.textBaseline = "alphabetic";
-    const tx = ax + size + 28, tw = W - P - tx;
+    const tx = ax + size + 30, tw = W - P - tx;
     if (name) {
-      let nameSize = 44;
-      font(800, nameSize);
-      while (c.measureText(name).width > tw && nameSize > 26) font(800, (nameSize -= 2));
-      c.fillStyle = ink; c.fillText(name, tx, cy - 6);
+      let nameSize = 46;
+      font(S.hw, nameSize, DISPLAY);
+      while (c.measureText(name).width > tw && nameSize > 26) font(S.hw, (nameSize -= 2), DISPLAY);
+      c.fillStyle = head; c.fillText(name, tx, name ? cy - 4 : cy);
     }
-    font(650, 23); spacing(4);
-    const ky = name ? cy + 36 : cy + 9;
-    c.fillStyle = lime; c.fillText("✦", tx, ky);
-    c.fillStyle = ink2; c.fillText(V.card.kicker.toUpperCase(), tx + 36, ky);
-    spacing(0);
-    titleTop = ay + size + 42;
+    drawKicker(tx + (zine ? 14 : 0), name ? cy + 40 : cy + 10, 21);
+    titleTop = ay + size + 44;
   } else {
-    font(650, 28); spacing(5);
-    c.fillStyle = lime; c.fillText("✦", P, 150);
-    c.fillStyle = ink2; c.fillText(V.card.kicker.toUpperCase(), P + 44, 150);
-    spacing(0);
-    titleTop = 170;
+    drawKicker(P + (zine ? 14 : 0), 152, 26);
+    titleTop = 186;
   }
 
   // Title: shrink to fit one line; wrap only if it still doesn't fit at 56px.
-  let titleSize = 76;
-  spacing(-2); font(800, titleSize);
-  while (c.measureText(V.card.title).width > W - 2 * P && titleSize > 56) font(800, (titleSize -= 2));
-  c.fillStyle = ink;
+  let titleSize = 78;
+  spacing(-2); font(S.hw, titleSize, DISPLAY);
+  while (c.measureText(V.card.title).width > W - 2 * P && titleSize > 56) font(S.hw, (titleSize -= 2), DISPLAY);
   let y = titleTop + titleSize;
-  for (const line of wrap(c, V.card.title, W - 2 * P).slice(0, 2)) { c.fillText(line, P, y); y += titleSize + 8; }
+  for (const text of wrap(c, V.card.title, W - 2 * P).slice(0, 2)) {
+    if (zine) { c.fillStyle = "rgba(183, 34, 22, 0.28)"; c.fillText(text, P + 4, y + 4); }
+    c.fillStyle = head; c.fillText(text, P, y);
+    y += titleSize + 8;
+  }
   y -= titleSize + 8;
   spacing(0);
 
   // Personality panel
   const panelY = y + 56, panelH = name || who.image ? 290 : 320; // shorter when the header is taller
-  c.fillStyle = col("--panel");
-  roundRect(c, P, panelY, W - 2 * P, panelH, 36); c.fill();
-  font(400, 150, EMOJI);
-  c.textBaseline = "middle";
-  c.fillText(V.personality.emoji, P + 48, panelY + panelH / 2 + 6);
-  c.textBaseline = "alphabetic";
-  const tx = P + 260, tw = W - P - 48 - tx;
-  font(600, 28); c.fillStyle = ink2; c.fillText("I'm", tx, panelY + 92);
+  const panelW = W - 2 * P;
+  if (zine) { c.fillStyle = accent2; c.fillRect(P + 14, panelY + 14, panelW, panelH); }
+  c.fillStyle = zine ? "#FFFDF8" : panel;
+  roundRect(c, P, panelY, panelW, panelH, radius); c.fill();
+  if (zine || tele || style === "parchment") {
+    c.strokeStyle = zine ? head : tele ? rule : line; c.lineWidth = zine ? 4 : 2;
+    roundRect(c, P, panelY, panelW, panelH, radius); c.stroke();
+  }
+  if (tele) reticles(c, P, panelY, panelW, panelH, 22, accent2, 3);
+  const bs = 196, bx = P + 40, by = panelY + (panelH - bs) / 2;
+  if (badge) {
+    c.save();
+    if (zine) { c.translate(bx + bs / 2, by + bs / 2); c.rotate(-0.07); c.translate(-(bx + bs / 2), -(by + bs / 2)); }
+    c.drawImage(badge, bx, by, bs, bs);
+    c.restore();
+  }
+  const tx = bx + bs + 36, tw = W - P - 44 - tx;
+  font(500, 22, MONO); spacing(3); c.fillStyle = ink3; c.fillText("I'M", tx, panelY + 84); spacing(0);
   let nameSize = 64;
-  font(800, nameSize);
-  while (c.measureText(V.personality.name).width > tw && nameSize > 36) font(800, (nameSize -= 2));
-  const grad = c.createLinearGradient(tx, 0, tx + tw, 0);
-  grad.addColorStop(0, ink); grad.addColorStop(0.55, accent); grad.addColorStop(1, lime);
-  c.fillStyle = grad; c.fillText(V.personality.name, tx, panelY + 92 + nameSize + 6);
-  font(450, 27); c.fillStyle = ink2;
-  let ry = panelY + 92 + nameSize + 62;
-  for (const line of wrap(c, V.personality.reason, tw).slice(0, panelH < 300 ? 2 : 3)) { c.fillText(line, tx, ry); ry += 38; }
+  font(S.hw, nameSize, DISPLAY);
+  while (c.measureText(V.personality.name).width > tw && nameSize > 36) font(S.hw, (nameSize -= 2), DISPLAY);
+  c.fillStyle = accent; c.fillText(V.personality.name, tx, panelY + 84 + nameSize + 8);
+  font(400, 27, BODY); c.fillStyle = ink2;
+  let ry = panelY + 84 + nameSize + 62;
+  for (const text of wrap(c, V.personality.reason, tw).slice(0, panelH < 300 ? 2 : 3)) { c.fillText(text, tx, ry); ry += 38; }
 
   // Stats grid: 2 columns x up to 3 rows, sized to the space above the footer.
-  const footerTop = H - 170;
+  const footerTop = H - 176;
   const rows = Math.ceil(V.card.stats.length / 2);
-  const gridY = panelY + panelH + 64, colW = (W - 2 * P) / 2;
+  const gridY = panelY + panelH + (zine ? 74 : 64), colW = (W - 2 * P) / 2;
   const rowH = Math.min(150, (footerTop - 40 - gridY) / rows);
   const maxValue = Math.min(68, rowH - 56);
   V.card.stats.forEach(([label, value], i) => {
     const x = P + (i % 2) * colW, top = gridY + Math.floor(i / 2) * rowH;
-    font(550, 28); c.fillStyle = ink2; c.fillText(label, x, top + 30);
+    font(500, 22, MONO); spacing(2.5); c.fillStyle = ink2; c.fillText(label.toUpperCase(), x, top + 26); spacing(0);
     let size = maxValue;
-    font(800, size);
-    while (c.measureText(value).width > colW - 30 && size > 34) font(800, (size -= 2));
-    spacing(-1.5); c.fillStyle = ink; c.fillText(value, x, top + 30 + size + 8); spacing(0);
+    font(S.hw, size, DISPLAY);
+    while (c.measureText(value).width > colW - 30 && size > 34) font(S.hw, (size -= 2), DISPLAY);
+    spacing(-1); c.fillStyle = head; c.fillText(value, x, top + 30 + size + 8); spacing(0);
   });
 
   // Footer
-  c.fillStyle = col("--line");
-  c.fillRect(P, footerTop, W - 2 * P, 2);
-  font(650, 30); c.fillStyle = ink; c.fillText(V.card.cta, P, H - 108);
-  font(450, 25); c.fillStyle = ink3; c.fillText(V.card.url, P, H - 66);
+  c.fillStyle = zine ? head : rule;
+  c.fillRect(P, footerTop, W - 2 * P, zine ? 3 : 2);
+  font(700, 30, BODY); c.fillStyle = ink; c.fillText(V.card.cta, P, H - 112);
+  font(400, 23, MONO); c.fillStyle = ink3; c.fillText(V.card.url, P, H - 70);
+}
+
+// Corner brackets (telemetry style).
+function reticles(c, x, y, w, h, len, color, width) {
+  c.strokeStyle = color; c.lineWidth = width;
+  c.beginPath();
+  c.moveTo(x, y + len); c.lineTo(x, y); c.lineTo(x + len, y);
+  c.moveTo(x + w - len, y); c.lineTo(x + w, y); c.lineTo(x + w, y + len);
+  c.moveTo(x + w, y + h - len); c.lineTo(x + w, y + h); c.lineTo(x + w - len, y + h);
+  c.moveTo(x + len, y + h); c.lineTo(x, y + h); c.lineTo(x, y + h - len);
+  c.stroke();
 }
 
 function initials(name) {
@@ -614,15 +824,17 @@ function animate() {
 
 // #card: only the card at full size. #shot=N: jump to slide N, fully revealed.
 // Used to make the README images; harmless otherwise.
-const hash = location.hash;
-if (hash === "#card" && V && !V.empty && V.card) {
+// Either can add &style=<name>.
+const params = new URLSearchParams(location.hash.slice(1));
+setStyle(initialStyle(params.get("style")), false);
+if (params.has("card") && V && !V.empty && V.card) {
   document.documentElement.classList.add("card-only");
   const canvas = h("canvas", { width: 1080, height: 1350 });
   document.getElementById("app").append(canvas);
-  drawCard(canvas, V);
+  paintCard(canvas);
 } else {
   render();
-  const shot = /^#shot=(\d+)$/.exec(hash);
+  const shot = /^\d+$/.test(params.get("shot") || "") ? [null, params.get("shot")] : null;
   if (shot) {
     document.documentElement.classList.add("shot");
     document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
