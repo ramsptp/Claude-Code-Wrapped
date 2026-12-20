@@ -126,13 +126,15 @@ The README also suggests `"cleanupPeriodDays": 400` in `~/.claude/settings.json`
 
 **Layout**
 ```
-bin/cli.js          entry point: reads options, runs everything
+bin/cli.js          tiny entry point for npx
+src/cli.js          reads options, runs everything
 src/find.js         finds the data folder(s) and files
 src/sources/        one reader per source: sessions, stats-cache, history, claude-json
-src/merge.js        combines sources by day
+src/merge.js        combines sources by day; groups subfolders into projects; active session time
 src/archive.js      reads and updates ~/.claude-code-wrapped/archive.json
 src/stats.js        days → stats object (pure functions, easy to test)
 src/personality.js  stats → label
+src/summary.js      stats → terminal text
 src/report.js       stats → HTML string
 src/template.html   the page design and card drawing
 test/               fixtures and tests
