@@ -136,6 +136,25 @@
   .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .btn:disabled { opacity: .6; cursor: progress; }
 
+  .who { display: grid; gap: 1rem; margin-top: 2rem; max-width: 26rem; }
+  .who label.field { display: grid; gap: .4rem; font-size: .9rem; color: var(--ink-2); }
+  .who input[type=text] {
+    font: inherit; font-size: 1rem; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: .7rem .9rem; outline: none;
+  }
+  .who input[type=text]:focus-visible { border-color: var(--accent); }
+  .photo-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .file-btn {
+    display: inline-flex; align-items: center; gap: .5rem; font-size: .95rem; font-weight: 600; color: var(--ink);
+    border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: .55rem 1rem; cursor: pointer;
+  }
+  .file-btn:hover { border-color: var(--ink-3); }
+  .file-btn:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .link-btn { font: inherit; font-size: .9rem; color: var(--ink-2); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .link-btn:hover { color: var(--accent); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .who .note { margin-top: 0; }
+
   footer.slide { min-height: 70svh; }
   .repo-link {
     display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin-top: 2.4rem;
@@ -346,14 +365,51 @@ function render() {
       "aria-label": `${V.card.title}. ${V.personality.name}. ` + V.card.stats.map(([l, v]) => `${l}: ${v}`).join(", ") });
     const btn = h("button", { class: "btn", type: "button" }, "↓ Download card");
     btn.addEventListener("click", () => downloadCard(canvas, btn));
+
+    // Optional name and photo. Both stay in this page: the photo is read
+    // locally and only drawn onto the card.
+    const who = { name: "", image: null };
+    const draw = () => drawCard(canvas, V, who);
+    const nameInput = h("input", { type: "text", maxlength: "32", placeholder: "e.g. Sam", autocomplete: "off", spellcheck: "false" });
+    nameInput.addEventListener("input", () => { who.name = nameInput.value.trim(); draw(); });
+    const fileInput = h("input", { type: "file", accept: "image/*", class: "sr-only" });
+    const removeBtn = h("button", { class: "link-btn", type: "button", hidden: true }, "Remove photo");
+    const fileLabel = h("label", { class: "file-btn" }, fileInput, h("span", null, "Add a photo"));
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          who.image = img;
+          removeBtn.hidden = false;
+          fileLabel.lastChild.textContent = "Change photo";
+          draw();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    removeBtn.addEventListener("click", () => {
+      who.image = null;
+      fileInput.value = "";
+      removeBtn.hidden = true;
+      fileLabel.lastChild.textContent = "Add a photo";
+      draw();
+    });
+    const form = h("div", { class: "who" },
+      h("label", { class: "field" }, h("span", null, "Your name ", h("span", { class: "muted" }, "(optional)")), nameInput),
+      h("div", { class: "photo-row" }, fileLabel, removeBtn),
+      h("p", { class: "note" }, "Your name and photo are only drawn onto the card, right here on your computer. Nothing is uploaded."));
     out.push(slide("", h("div", { class: "share" },
       h("div", null,
         reveal(h("p", { class: "kicker" }, "Share it")),
         reveal(h("h2", null, "Your card is ready."), 1),
         reveal(h("p", { class: "lede" }, "Post it anywhere. It shows your personality and big numbers, never your project names."), 2),
+        reveal(form, 3),
         reveal(btn, 3)),
       reveal(h("div", { class: "card-frame" }, canvas), 2))));
-    const draw = () => drawCard(canvas, V);
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(draw, draw);
   }
 
@@ -380,7 +436,7 @@ function render() {
 const SANS = '"Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
 const EMOJI = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
 
-function drawCard(canvas, V) {
+function drawCard(canvas, V, who = {}) {
   const c = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height, P = 88;
   const css = getComputedStyle(document.documentElement);
@@ -400,26 +456,58 @@ function drawCard(canvas, V) {
   glow(W * 0.85, H * 0.12, 620, "rgba(255,122,89,0.30)");
   glow(W * 0.05, H * 0.92, 560, "rgba(198,243,94,0.12)");
 
-  // Kicker
   c.textBaseline = "alphabetic";
-  font(650, 28); spacing(5);
-  c.fillStyle = lime; c.fillText("✦", P, 150);
-  c.fillStyle = ink2; c.fillText(V.card.kicker.toUpperCase(), P + 44, 150);
-  spacing(0);
+  const name = (who.name || "").trim();
+  let titleTop;
+  if (name || who.image) {
+    // Header with photo (or initials) and name, kicker underneath.
+    const size = 104, ax = P, ay = 92, cx = ax + size / 2, cy = ay + size / 2;
+    c.save();
+    c.beginPath(); c.arc(cx, cy, size / 2, 0, Math.PI * 2); c.closePath();
+    if (who.image) {
+      c.clip();
+      const img = who.image, s = Math.min(img.naturalWidth, img.naturalHeight);
+      c.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, ax, ay, size, size);
+    } else {
+      c.fillStyle = accent; c.fill();
+      font(800, 42); c.fillStyle = "#1a0f0b"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(initials(name), cx, cy + 2);
+    }
+    c.restore();
+    c.textAlign = "left"; c.textBaseline = "alphabetic";
+    const tx = ax + size + 28, tw = W - P - tx;
+    if (name) {
+      let nameSize = 44;
+      font(800, nameSize);
+      while (c.measureText(name).width > tw && nameSize > 26) font(800, (nameSize -= 2));
+      c.fillStyle = ink; c.fillText(name, tx, cy - 6);
+    }
+    font(650, 23); spacing(4);
+    const ky = name ? cy + 36 : cy + 9;
+    c.fillStyle = lime; c.fillText("✦", tx, ky);
+    c.fillStyle = ink2; c.fillText(V.card.kicker.toUpperCase(), tx + 36, ky);
+    spacing(0);
+    titleTop = ay + size + 42;
+  } else {
+    font(650, 28); spacing(5);
+    c.fillStyle = lime; c.fillText("✦", P, 150);
+    c.fillStyle = ink2; c.fillText(V.card.kicker.toUpperCase(), P + 44, 150);
+    spacing(0);
+    titleTop = 170;
+  }
 
-  // Title
   // Title: shrink to fit one line; wrap only if it still doesn't fit at 56px.
   let titleSize = 76;
   spacing(-2); font(800, titleSize);
   while (c.measureText(V.card.title).width > W - 2 * P && titleSize > 56) font(800, (titleSize -= 2));
   c.fillStyle = ink;
-  let y = 160 + titleSize + 10;
+  let y = titleTop + titleSize;
   for (const line of wrap(c, V.card.title, W - 2 * P).slice(0, 2)) { c.fillText(line, P, y); y += titleSize + 8; }
   y -= titleSize + 8;
   spacing(0);
 
   // Personality panel
-  const panelY = y + 56, panelH = 320;
+  const panelY = y + 56, panelH = name || who.image ? 290 : 320; // shorter when the header is taller
   c.fillStyle = col("--panel");
   roundRect(c, P, panelY, W - 2 * P, panelH, 36); c.fill();
   font(400, 150, EMOJI);
@@ -436,7 +524,7 @@ function drawCard(canvas, V) {
   c.fillStyle = grad; c.fillText(V.personality.name, tx, panelY + 92 + nameSize + 6);
   font(450, 27); c.fillStyle = ink2;
   let ry = panelY + 92 + nameSize + 62;
-  for (const line of wrap(c, V.personality.reason, tw).slice(0, 3)) { c.fillText(line, tx, ry); ry += 38; }
+  for (const line of wrap(c, V.personality.reason, tw).slice(0, panelH < 300 ? 2 : 3)) { c.fillText(line, tx, ry); ry += 38; }
 
   // Stats grid: 2 columns x up to 3 rows, sized to the space above the footer.
   const footerTop = H - 170;
@@ -458,6 +546,12 @@ function drawCard(canvas, V) {
   c.fillRect(P, footerTop, W - 2 * P, 2);
   font(650, 30); c.fillStyle = ink; c.fillText(V.card.cta, P, H - 108);
   font(450, 25); c.fillStyle = ink3; c.fillText(V.card.url, P, H - 66);
+}
+
+function initials(name) {
+  const parts = name.split(/\s+/).filter(Boolean);
+  const letters = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] || "?").slice(0, 2);
+  return Array.from(letters).slice(0, 2).join("").toUpperCase();
 }
 
 function wrap(c, text, maxWidth) {
