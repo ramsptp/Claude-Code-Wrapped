@@ -10,6 +10,7 @@ import fs from 'node:fs';
  * @returns {ClaudeJson|null}
  *
  * @typedef {object} ClaudeJson
+ * @property {string} file                 which file was read
  * @property {string|null} firstStartTime  ISO time Claude Code first ran
  * @property {number} numStartups
  * @property {Record<string, ProjectLast>} projects  every folder Claude Code was used in
@@ -51,6 +52,7 @@ export function readClaudeJson(candidates) {
     }
 
     return {
+      file,
       firstStartTime: typeof raw.firstStartTime === 'string' ? raw.firstStartTime : null,
       numStartups: num(raw.numStartups),
       projects,

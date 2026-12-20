@@ -3,6 +3,13 @@
   "version": "0.0.0",
   "description": "Your year with Claude Code, wrapped. Local-only stats page and shareable card.",
   "type": "module",
+  "bin": {
+    "claude-code-wrapped": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
   "engines": {
     "node": ">=18"
   },
