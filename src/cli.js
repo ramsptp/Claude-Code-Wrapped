@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { loadAll } from './sources/index.js';
 import { notFoundHint } from './find.js';
@@ -5,6 +8,8 @@ import { mergeSources } from './merge.js';
 import { readArchive, writeArchive, defaultArchivePath } from './archive.js';
 import { computeStats } from './stats.js';
 import { formatSummary } from './summary.js';
+import { buildReport } from './report.js';
+import { openInBrowser } from './open.js';
 
 const HELP = `claude-code-wrapped: your year with Claude Code, wrapped.
 
@@ -18,7 +23,9 @@ Options:
   --until <date>       end date, YYYY-MM-DD (overrides --year)
   --dir <path>         Claude Code data folder to read (default: found automatically)
   --hide-projects      show "Project A, B, C…" instead of folder names
-  --json               print the raw stats as JSON
+  --out <file>         where to save the report (default: ~/.claude-code-wrapped/wrapped-<year>.html)
+  --no-open            save the report without opening the browser
+  --json               print the raw stats as JSON (no report)
   --no-archive         don't read or update ~/.claude-code-wrapped/archive.json
   -h, --help           show this help
 
@@ -37,6 +44,8 @@ async function main(argv) {
         dir: { type: 'string' },
         'hide-projects': { type: 'boolean', default: false },
         json: { type: 'boolean', default: false },
+        out: { type: 'string' },
+        'no-open': { type: 'boolean', default: false },
         archive: { type: 'string' }, // custom archive path (mainly for tests)
         'no-archive': { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
@@ -79,9 +88,21 @@ async function main(argv) {
   const stats = computeStats(merged, { since: range.since, until: range.until, hideProjects: o['hide-projects'] });
   if (o.json) {
     console.log(JSON.stringify(stats, null, 2));
-  } else {
-    console.log(formatSummary(stats, { color: process.stdout.isTTY && !process.env.NO_COLOR }));
+    return 0;
   }
+  const color = process.stdout.isTTY && !process.env.NO_COLOR;
+  console.log(formatSummary(stats, { color }));
+  if (!stats.daysActive) return 0;
+
+  const out = path.resolve(o.out ?? defaultReportPath(range));
+  try {
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, buildReport(stats));
+  } catch (err) {
+    return fail(`Couldn't save the report to ${out}: ${err.message}`);
+  }
+  const opened = !o['no-open'] && openInBrowser(out);
+  console.log(`  ${opened ? 'Opening your report' : 'Your report is saved'}: ${out}\n`);
   return 0;
 }
 
@@ -95,6 +116,13 @@ export function resolveRange(o, now = new Date()) {
   if (!isDate(until)) return { error: `--until must look like 2026-12-31, got "${until}".` };
   if (since > until) return { error: `--since (${since}) is after --until (${until}).` };
   return { since, until };
+}
+
+export function defaultReportPath({ since, until }, home = os.homedir()) {
+  const name = since.slice(0, 4) === until.slice(0, 4) && since.endsWith('-01-01') && until.endsWith('-12-31')
+    ? `wrapped-${since.slice(0, 4)}.html`
+    : `wrapped-${since}_to_${until}.html`;
+  return path.join(home, '.claude-code-wrapped', name);
 }
 
 function fail(message) {

@@ -11,9 +11,7 @@ export function formatSummary(s, { color = false } = {}) {
   if (!s.daysActive) return 'No Claude Code activity found in this date range.';
 
   const lines = [];
-  const title = s.range.since && s.range.since.endsWith('-01-01') && s.range.until?.endsWith('-12-31') && s.range.since.slice(0, 4) === s.range.until.slice(0, 4)
-    ? `Your ${s.range.since.slice(0, 4)} with Claude Code`
-    : 'Your Claude Code Wrapped';
+  const title = titleFor(s.range);
   lines.push('', accent(b(`  ✦ ${title} ✦`)), '');
 
   const row = (label, value) => lines.push(`  ${dim(label.padEnd(18))}${b(value)}`);
@@ -41,12 +39,7 @@ export function formatSummary(s, { color = false } = {}) {
   const p = s.personality;
   lines.push('', `  You are ${accent(b(`${p.emoji} ${p.name}`))}`, `  ${dim(p.reason)}`, '');
 
-  const c = s.coverage;
-  let note = `Based on ${fmt(c.daysWithData)} active day${c.daysWithData === 1 ? '' : 's'} (${shortDate(c.firstDate)} to ${shortDate(c.lastDate)}).`;
-  if (c.detailedDays && c.detailedDays < c.daysWithData) {
-    note += ` Tools, models and lines changed cover the ${fmt(c.detailedDays)} day${c.detailedDays === 1 ? '' : 's'} with full detail, from ${shortDate(c.detailedFrom)}.`;
-  }
-  lines.push(`  ${dim(note)}`, '');
+  lines.push(`  ${dim(coverageNote(s.coverage))}`, '');
   return lines.join('\n');
 }
 
@@ -78,3 +71,24 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 export const monthName = (ym) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
 export const longDate = (d) => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8, 10))}, ${d.slice(0, 4)}`;
 const shortDate = (d) => `${MONTHS[Number(d.slice(5, 7)) - 1].slice(0, 3)} ${Number(d.slice(8, 10))}`;
+
+/** "Your 2026 with Claude Code" for a whole calendar year, otherwise a generic title. */
+export function titleFor(range) {
+  const { since, until } = range;
+  if (since && until && since.endsWith('-01-01') && until.endsWith('-12-31') && since.slice(0, 4) === until.slice(0, 4)) {
+    return `Your ${since.slice(0, 4)} with Claude Code`;
+  }
+  return 'Your Claude Code Wrapped';
+}
+
+/** How much history the numbers are based on. */
+export function coverageNote(c) {
+  if (!c.daysWithData) return 'No activity found.';
+  let note = `Based on ${fmt(c.daysWithData)} active day${c.daysWithData === 1 ? '' : 's'} (${shortDate(c.firstDate)} to ${shortDate(c.lastDate)}).`;
+  if (c.detailedDays && c.detailedDays < c.daysWithData) {
+    note += ` Tools, models and lines changed cover the ${fmt(c.detailedDays)} day${c.detailedDays === 1 ? '' : 's'} with full detail, from ${shortDate(c.detailedFrom)}.`;
+  }
+  return note;
+}
+
+export { shortDate };

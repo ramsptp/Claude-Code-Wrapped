@@ -137,6 +137,7 @@ src/personality.js  stats → label
 src/summary.js      stats → terminal text
 src/report.js       stats → HTML string
 src/template.html   the page design and card drawing
+src/open.js         opens the report in the default browser
 test/               fixtures and tests
 ```
 
