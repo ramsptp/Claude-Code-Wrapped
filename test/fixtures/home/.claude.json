@@ -1,0 +1,23 @@
+{
+  "numStartups": 27,
+  "firstStartTime": "2026-02-18T17:46:23.242Z",
+  "userID": "SECRET-USER-ID",
+  "oauthAccount": { "emailAddress": "SECRET@example.com", "accountUuid": "SECRET-UUID" },
+  "primaryApiKey": "SECRET-KEY",
+  "projects": {
+    "C:\\code\\demo": {
+      "allowedTools": ["SECRET-TOOL"],
+      "lastSessionId": "sess-1",
+      "lastCost": 1.5,
+      "lastDuration": 900000,
+      "lastLinesAdded": 120,
+      "lastLinesRemoved": 7,
+      "lastTotalInputTokens": 13,
+      "lastTotalOutputTokens": 60,
+      "lastTotalCacheReadInputTokens": 100,
+      "lastTotalCacheCreationInputTokens": 50,
+      "mcpServers": { "secret": { "env": { "TOKEN": "SECRET-TOKEN" } } }
+    },
+    "C:\\code\\abandoned": null
+  }
+}
