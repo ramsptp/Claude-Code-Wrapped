@@ -137,7 +137,17 @@
   .btn:disabled { opacity: .6; cursor: progress; }
 
   footer.slide { min-height: 70svh; }
-  .foot { margin-top: 3rem; font-size: .85rem; color: var(--ink-3); display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .repo-link {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin-top: 2.4rem;
+    padding: .85rem 1.2rem; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+    font-size: 1rem; color: var(--ink); text-decoration: none; transition: border-color .15s, transform .15s;
+  }
+  .repo-link:hover { border-color: var(--accent); color: var(--ink); transform: translateY(-1px); }
+  .repo-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .repo-link b { font-weight: 650; }
+  .repo-star { color: var(--lime); }
+  .repo-url { color: var(--ink-3); font-size: .9rem; }
+  .foot { margin-top: 2rem; font-size: .85rem; color: var(--ink-3); display: flex; gap: 1.5rem; flex-wrap: wrap; }
   code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .9em; background: var(--panel); padding: .1rem .4rem; border-radius: 6px; }
 
   .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
@@ -350,13 +360,16 @@ function render() {
   // 11. Outro
   const foot = h("footer", { class: "slide" }, h("div", { class: "inner" },
     reveal(h("p", { class: "kicker" }, "That's a wrap")),
-    reveal(h("h2", null, "Thanks for building with Claude."), 1),
+    reveal(h("h2", null, V.year ? `That's your ${V.year}, wrapped.` : "That's your Claude Code, wrapped."), 1),
     reveal(h("p", { class: "lede" }, V.coverage), 2),
     reveal(h("p", { class: "note" }, "Claude Code deletes old sessions after about 30 days. To keep a full year for next time, add ",
       h("code", null, '"cleanupPeriodDays": 400'), " to ", h("code", null, "~/.claude/settings.json"),
       ", or run ", h("code", null, "npx wrappedclaudecode save"), " once a month."), 3),
+    reveal(h("a", { class: "repo-link", href: V.repoUrl, target: "_blank", rel: "noopener" },
+      h("span", { class: "repo-star", "aria-hidden": "true" }, "★"),
+      h("span", null, h("b", null, "Claude Code Wrapped"), " is open source. Star it on GitHub"),
+      h("span", { class: "repo-url" }, V.repoUrl.replace(/^https:\/\//, ""))), 3),
     h("div", { class: "foot" },
-      h("span", null, "Made with ", h("a", { href: V.repoUrl, target: "_blank", rel: "noopener" }, "claude-code-wrapped")),
       h("span", null, "Generated " + V.generated + " · everything stayed on your computer"))));
   out.push(foot);
 
