@@ -124,6 +124,16 @@
   td, th { padding: .2rem 1rem .2rem 0; text-align: left; font-weight: 400; }
   th { color: var(--ink-3); }
 
+  /* Share card */
+  .share { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5vw; align-items: center; }
+  @media (max-width: 760px) { .share { grid-template-columns: 1fr; } }
+  .card-frame { width: 100%; max-width: 440px; justify-self: center; aspect-ratio: 1080 / 1350; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 0 1px var(--line); }
+  .card-frame canvas { width: 100%; height: 100%; display: block; }
+  .btn { margin-top: 2rem; display: inline-flex; align-items: center; gap: .6rem; font: inherit; font-weight: 650; font-size: 1.05rem; color: #1a0f0b; background: var(--accent); border: 0; border-radius: 999px; padding: .9rem 1.5rem; cursor: pointer; transition: transform .15s, filter .15s; }
+  .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .btn:disabled { opacity: .6; cursor: progress; }
+
   footer.slide { min-height: 70svh; }
   .foot { margin-top: 3rem; font-size: .85rem; color: var(--ink-3); display: flex; gap: 1.5rem; flex-wrap: wrap; }
   code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .9em; background: var(--panel); padding: .1rem .4rem; border-radius: 6px; }
@@ -313,7 +323,24 @@ function render() {
     reveal(h("h1", null, p.name), 2),
     reveal(h("p", { class: "lede" }, p.reason), 3)));
 
-  // 10. Outro
+  // 10. Share card
+  if (V.card) {
+    const canvas = h("canvas", { width: 1080, height: 1350, role: "img",
+      "aria-label": `${V.card.title}. ${V.personality.name}. ` + V.card.stats.map(([l, v]) => `${l}: ${v}`).join(", ") });
+    const btn = h("button", { class: "btn", type: "button" }, "↓ Download card");
+    btn.addEventListener("click", () => downloadCard(canvas, btn));
+    out.push(slide("", h("div", { class: "share" },
+      h("div", null,
+        reveal(h("p", { class: "kicker" }, "Share it")),
+        reveal(h("h2", null, "Your card is ready."), 1),
+        reveal(h("p", { class: "lede" }, "Post it anywhere. It shows your personality and big numbers, never your project names."), 2),
+        reveal(btn, 3)),
+      reveal(h("div", { class: "card-frame" }, canvas), 2))));
+    const draw = () => drawCard(canvas, V);
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(draw, draw);
+  }
+
+  // 11. Outro
   const foot = h("footer", { class: "slide" }, h("div", { class: "inner" },
     reveal(h("p", { class: "kicker" }, "That's a wrap")),
     reveal(h("h2", null, "Thanks for building with Claude."), 1),
@@ -327,6 +354,126 @@ function render() {
   out.push(foot);
 
   app.append(...out);
+}
+
+// ---------- Share card (1080 x 1350) ----------
+const SANS = '"Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
+const EMOJI = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+
+function drawCard(canvas, V) {
+  const c = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height, P = 88;
+  const css = getComputedStyle(document.documentElement);
+  const col = (name) => css.getPropertyValue(name).trim();
+  const ink = col("--ink"), ink2 = col("--ink-2"), ink3 = col("--ink-3"), accent = col("--accent"), lime = col("--lime");
+  const font = (weight, size, family = SANS) => (c.font = `${weight} ${size}px ${family}`);
+  const spacing = (px) => { if ("letterSpacing" in c) c.letterSpacing = px + "px"; };
+
+  // Background and glows
+  c.fillStyle = col("--bg");
+  c.fillRect(0, 0, W, H);
+  const glow = (x, y, r, color) => {
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color); g.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+  };
+  glow(W * 0.85, H * 0.12, 620, "rgba(255,122,89,0.30)");
+  glow(W * 0.05, H * 0.92, 560, "rgba(198,243,94,0.12)");
+
+  // Kicker
+  c.textBaseline = "alphabetic";
+  font(650, 28); spacing(5);
+  c.fillStyle = lime; c.fillText("✦", P, 150);
+  c.fillStyle = ink2; c.fillText(V.card.kicker.toUpperCase(), P + 44, 150);
+  spacing(0);
+
+  // Title
+  // Title: shrink to fit one line; wrap only if it still doesn't fit at 56px.
+  let titleSize = 76;
+  spacing(-2); font(800, titleSize);
+  while (c.measureText(V.card.title).width > W - 2 * P && titleSize > 56) font(800, (titleSize -= 2));
+  c.fillStyle = ink;
+  let y = 160 + titleSize + 10;
+  for (const line of wrap(c, V.card.title, W - 2 * P).slice(0, 2)) { c.fillText(line, P, y); y += titleSize + 8; }
+  y -= titleSize + 8;
+  spacing(0);
+
+  // Personality panel
+  const panelY = y + 56, panelH = 320;
+  c.fillStyle = col("--panel");
+  roundRect(c, P, panelY, W - 2 * P, panelH, 36); c.fill();
+  font(400, 150, EMOJI);
+  c.textBaseline = "middle";
+  c.fillText(V.personality.emoji, P + 48, panelY + panelH / 2 + 6);
+  c.textBaseline = "alphabetic";
+  const tx = P + 260, tw = W - P - 48 - tx;
+  font(600, 28); c.fillStyle = ink2; c.fillText("I'm", tx, panelY + 92);
+  let nameSize = 64;
+  font(800, nameSize);
+  while (c.measureText(V.personality.name).width > tw && nameSize > 36) font(800, (nameSize -= 2));
+  const grad = c.createLinearGradient(tx, 0, tx + tw, 0);
+  grad.addColorStop(0, ink); grad.addColorStop(0.55, accent); grad.addColorStop(1, lime);
+  c.fillStyle = grad; c.fillText(V.personality.name, tx, panelY + 92 + nameSize + 6);
+  font(450, 27); c.fillStyle = ink2;
+  let ry = panelY + 92 + nameSize + 62;
+  for (const line of wrap(c, V.personality.reason, tw).slice(0, 3)) { c.fillText(line, tx, ry); ry += 38; }
+
+  // Stats grid: 2 columns x up to 3 rows, sized to the space above the footer.
+  const footerTop = H - 170;
+  const rows = Math.ceil(V.card.stats.length / 2);
+  const gridY = panelY + panelH + 64, colW = (W - 2 * P) / 2;
+  const rowH = Math.min(150, (footerTop - 40 - gridY) / rows);
+  const maxValue = Math.min(68, rowH - 56);
+  V.card.stats.forEach(([label, value], i) => {
+    const x = P + (i % 2) * colW, top = gridY + Math.floor(i / 2) * rowH;
+    font(550, 28); c.fillStyle = ink2; c.fillText(label, x, top + 30);
+    let size = maxValue;
+    font(800, size);
+    while (c.measureText(value).width > colW - 30 && size > 34) font(800, (size -= 2));
+    spacing(-1.5); c.fillStyle = ink; c.fillText(value, x, top + 30 + size + 8); spacing(0);
+  });
+
+  // Footer
+  c.fillStyle = col("--line");
+  c.fillRect(P, footerTop, W - 2 * P, 2);
+  font(650, 30); c.fillStyle = ink; c.fillText(V.card.cta, P, H - 108);
+  font(450, 25); c.fillStyle = ink3; c.fillText(V.card.url, P, H - 66);
+}
+
+function wrap(c, text, maxWidth) {
+  const lines = [];
+  let line = "";
+  for (const word of String(text).split(/\s+/)) {
+    const next = line ? line + " " + word : word;
+    if (line && c.measureText(next).width > maxWidth) { lines.push(line); line = word; }
+    else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+function downloadCard(canvas, btn) {
+  btn.disabled = true;
+  canvas.toBlob((blob) => {
+    btn.disabled = false;
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = h("a", { href: url, download: V.card.filename });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }, "image/png");
 }
 
 function animate() {

@@ -34,6 +34,29 @@ test('view: formatted values for the page', async () => {
   assert.equal(v.empty, false);
 });
 
+test('card: personality, six stats, never project names', async () => {
+  const s = await stats();
+  const card = buildView(s, NOW).card;
+  assert.equal(card.title, 'My 2026 with Claude Code');
+  assert.equal(card.kicker, 'Claude Code Wrapped 2026');
+  assert.deepEqual(card.stats, [
+    ['Tokens', '5,073'], ['Sessions', '7'], ['Days active', '6'],
+    ['Longest streak', '2 days'], ['Favorite hour', '8am'], ['Top tool', 'Bash'],
+  ]);
+  assert.equal(card.filename, 'claude-code-wrapped-2026.png');
+  assert.equal(card.url, 'github.com/ramsptp/Claude-Code-Wrapped');
+  assert.ok(!JSON.stringify(card).includes('demo'), 'no project names on the card');
+});
+
+test('card: works without tools or a full year', async () => {
+  const s = await stats({ since: '2026-02-01', until: '2026-02-28' });
+  const card = buildView(s, NOW).card;
+  assert.equal(card.title, 'My Claude Code Wrapped');
+  assert.equal(card.filename, 'claude-code-wrapped-card.png');
+  assert.ok(card.stats.length >= 3 && card.stats.length <= 6);
+  assert.ok(!card.stats.some(([l]) => l === 'Top tool'));
+});
+
 test('view: empty range', async () => {
   const v = buildView(await stats({ since: '2025-01-01', until: '2025-12-31' }), NOW);
   assert.equal(v.empty, true);

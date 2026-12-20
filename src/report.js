@@ -21,7 +21,8 @@ export function buildReport(stats, { now = new Date() } = {}) {
 
 /** Everything the page shows, as ready-to-print strings and plain numbers. */
 export function buildView(s, now = new Date()) {
-  const year = s.range.since && s.range.since.slice(0, 4) === s.range.until?.slice(0, 4) ? s.range.since.slice(0, 4) : null;
+  // Only a whole calendar year gets "2026" in titles and the card.
+  const year = /^Your \d{4} /.test(titleFor(s.range)) ? s.range.since.slice(0, 4) : null;
   const max = (xs, key) => Math.max(1, ...xs.map((x) => x[key]));
   const tools = s.topTools;
   const projects = s.topProjects;
@@ -73,9 +74,34 @@ export function buildView(s, now = new Date()) {
     } : null,
     lines: s.totals.linesAdded || s.totals.linesRemoved ? { added: fmt(s.totals.linesAdded), removed: fmt(s.totals.linesRemoved) } : null,
     personality: s.personality,
+    card: buildCard(s, year),
     detailedOnly: s.coverage.detailedDays < s.coverage.daysWithData,
     repoUrl: REPO_URL,
     generated: longDate(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`),
+  };
+}
+
+/**
+ * What goes on the share card: the personality and six stats.
+ * It never shows project names, so it is safe to post as-is.
+ */
+export function buildCard(s, year) {
+  const stats = [
+    ['Tokens', compact(s.totals.tokens)],
+    ['Sessions', fmt(s.totals.sessions)],
+    ['Days active', fmt(s.daysActive)],
+  ];
+  if (s.longestStreak) stats.push(['Longest streak', `${fmt(s.longestStreak.days)} day${s.longestStreak.days === 1 ? '' : 's'}`]);
+  if (s.favoriteHour != null) stats.push(['Favorite hour', hour12(s.favoriteHour)]);
+  if (s.topTools[0]) stats.push(['Top tool', s.topTools[0].name]);
+  else if (s.totals.prompts) stats.push(['Prompts', fmt(s.totals.prompts)]);
+  return {
+    kicker: year ? `Claude Code Wrapped ${year}` : 'Claude Code Wrapped',
+    title: year ? `My ${year} with Claude Code` : 'My Claude Code Wrapped',
+    stats: stats.slice(0, 6),
+    cta: 'Get yours: npx claude-code-wrapped',
+    url: REPO_URL.replace(/^https:\/\//, ''),
+    filename: `claude-code-wrapped-${year ?? 'card'}.png`,
   };
 }
 
