@@ -89,6 +89,9 @@ export function buildView(s, now = new Date()) {
       prompts: fmt(s.totals.prompts),
       daysActive: fmt(s.daysActive),
       cacheRead: s.totals.cacheRead ? compact(s.totals.cacheRead) : null,
+      cacheReadFull: fmt(s.totals.cacheRead || 0),
+      // How many times over Claude re-read what you two wrote.
+      rereadTimes: s.totals.tokens && s.totals.cacheRead / s.totals.tokens >= 2 ? fmt(Math.round(s.totals.cacheRead / s.totals.tokens)) : null,
       books: books(s.totals.tokens),
     },
     rhythm: s.favoriteHour == null ? null : {

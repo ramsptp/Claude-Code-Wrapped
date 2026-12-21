@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The big-number slide shows the context Claude re-read before every reply as its own stat, and how many times over that is.
+- The footprint tiles say which is water and which is CO₂e.
+- The water line no longer lines up with the edge of a box or a paragraph.
+
 ## 1.4.0 (2026-12-21)
 
 - Big numbers roll up as you scroll onto them, the footprint slide fills with water, and chai glasses rain down on the bill. With "reduce motion" turned on, everything just shows in place.
