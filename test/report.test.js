@@ -111,6 +111,35 @@ test('report: style choice', async () => {
   assert.throws(() => buildReport(s, { now: NOW, style: 'neon' }), /Unknown style "neon"/);
 });
 
+test('report: habits, the bill, commands and holidays', async () => {
+  const s = await stats();
+  assert.equal(s.words.absolutelyRight, 1);
+  assert.deepEqual(s.topPrograms, [{ name: 'npm test', count: 1 }]);
+  assert.ok(s.apiCost && s.apiCost.usd > 0 && s.apiCost.days >= 1);
+  assert.ok(Array.isArray(s.holidays));
+  assert.equal(s.activity['2026-12-01'] > 0, true);
+  const v = buildView(s, NOW);
+  assert.equal(v.habits.absolutelyRight, '1');
+  assert.equal(v.programs.items[0].name, 'npm test');
+  assert.equal(v.programs.quip, 'Tested more often than most people drink water.');
+  assert.equal(v.bill, null, 'under $1 is not worth a slide');
+  const html = buildReport(s, { now: NOW });
+  for (const text of ['SECRETDIR', 'SECRETSCRIPT', 'SECRETTOKEN', 'SECRETREPLY']) assert.ok(!html.includes(text), `no command or reply text: ${text}`);
+  const quiet = buildView(await stats({ words: false }), NOW);
+  assert.equal(quiet.habits, null, '--no-words hides the habits slide');
+});
+
+test('view: the bill, and holidays spent with Claude', async () => {
+  const s = await stats();
+  const v = buildView({ ...s, apiCost: { usd: 1234.5, days: 1 }, holidays: [{ name: 'Christmas Day', date: '2026-12-25', messages: 40 }] }, NOW);
+  assert.equal(v.bill.usd, '$1,235');
+  assert.equal(v.bill.lattes, '247');
+  assert.equal(v.bill.allDays, s.daysActive <= 1);
+  assert.match(v.bill.url, /^https:\/\/platform\.claude\.com\//);
+  assert.equal(buildView({ ...s, apiCost: { usd: 12.345, days: 1 } }, NOW).bill.usd, '$12.35');
+  assert.deepEqual(v.holidays, [{ name: 'Christmas Day', date: 'December 25, 2026', messages: '40' }]);
+});
+
 test('report: the card footer can be turned off', async () => {
   const html = buildReport(await stats(), { now: NOW });
   assert.match(html, /type: "checkbox", checked: true/, 'footer checkbox, on by default');

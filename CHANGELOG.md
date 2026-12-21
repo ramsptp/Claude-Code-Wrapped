@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Your habits:** a new slide with how often Claude said "You're absolutely right", how often you just said "go on", typed in ALL CAPS, swore or said it still doesn't work, and how many words Claude wrote for each of yours.
+- **Your bill:** what your tokens would have cost at Claude API list prices, with the prices linked.
+- **Claude's favorite commands** on the tools slide (well-known program names only), **holidays** you spent with Claude, and a **birthday box** on the rhythm slide.
+- The terminal summary adds "Absolutely right" and "At API prices".
 - **Share card:** a checkbox to hide the "Get yours" line and repo link at the bottom of the card. The stats spread out to fill the space.
 
 ## 1.2.0 (2026-12-21)

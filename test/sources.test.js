@@ -161,12 +161,50 @@ test('loadAll: reads every folder and source', async () => {
 
 // ---------- words and interruptions ----------
 
-import { countWords } from '../src/words.js';
+import { countWords, countClaude, emptyWords } from '../src/words.js';
+import { programsIn } from '../src/commands.js';
+import { replyCost } from '../src/prices.js';
 
 test('countWords: polite words, ignoring pasted code and tool tags', () => {
   assert.deepEqual(countWords('Please fix it, thanks! Sorry, pleased? ```please``` <ide_selection>sorry</ide_selection> thank you'),
-    { please: 1, thanks: 2, sorry: 1, total: 8 });
-  assert.deepEqual(countWords(''), { please: 0, thanks: 0, sorry: 0, total: 0 });
+    { ...emptyWords(), please: 1, thanks: 2, sorry: 1, total: 8 });
+  assert.deepEqual(countWords(''), emptyWords());
+});
+
+test('countWords: habits', () => {
+  assert.equal(countWords('Continue.').goOn, 1);
+  assert.equal(countWords('ok, go on!').goOn, 1);
+  assert.equal(countWords('continue with the login page').goOn, 0);
+  assert.equal(countWords('WHY IS THIS STILL BROKEN').yells, 1);
+  assert.equal(countWords('fix the API URL in README').yells, 0);
+  assert.equal(countWords('it still doesn\'t work, the same error. wtf, damn').stillBroken, 2);
+  assert.equal(countWords('wtf, damn it, what the hell. hello shell').swears, 3);
+  assert.equal(countWords('```damn``` fine').swears, 0, 'pasted code does not count');
+});
+
+test('countClaude: words and "absolutely right"', () => {
+  assert.deepEqual(countClaude("You're absolutely right! Fixed it."), { claudeWords: 5, absolutelyRight: 1 });
+  assert.deepEqual(countClaude('You are absolutely right.'), { claudeWords: 4, absolutelyRight: 1 });
+  assert.equal(countClaude('Absolutely, right away.').absolutelyRight, 0);
+});
+
+test('programsIn: well-known programs only, never the rest of the command', () => {
+  assert.deepEqual(programsIn('cd app && FOO=1 npm test | tail -5'), ['npm test']);
+  assert.deepEqual(programsIn('git status; git diff --stat && python3 -m pytest'), ['git status', 'git diff', 'python']);
+  assert.deepEqual(programsIn('./deploy-acme.sh --prod'), []);
+  assert.deepEqual(programsIn('npm run secret-script'), ['npm run']);
+  assert.deepEqual(programsIn('sudo docker compose up'), ['docker compose']);
+  assert.deepEqual(programsIn(undefined), []);
+});
+
+test('replyCost: API list prices per model', () => {
+  const u = { input: 1_000_000, output: 1_000_000, cacheRead: 1_000_000, cacheWrite: 1_000_000 };
+  assert.equal(replyCost('Opus 5.5', u), 4 + 20 + 0.2 + 5);
+  assert.equal(replyCost('Sonnet 4.6', u), 3 + 15 + 0.3 + 3.75);
+  assert.equal(replyCost('Haiku 5.5', { input: 1000, output: 0, cacheRead: 0, cacheWrite: 0 }), 0.0001);
+  assert.equal(replyCost('Haiku 5.5', { input: 200_000, output: 0, cacheRead: 0, cacheWrite: 0 }), 0.1, 'long prompts cost more');
+  assert.equal(replyCost('Some Future Model', u), null);
+  assert.equal(replyCost(null, u), null);
 });
 
 test('readSessionFile: counts words only when asked, and interruptions are not prompts', async () => {
@@ -180,10 +218,16 @@ test('readSessionFile: counts words only when asked, and interruptions are not p
   assert.equal(counted.prompts[0].words.thanks, 1);
   assert.equal(counted.prompts[0].words.sorry, 0);
   assert.ok(!JSON.stringify(counted).includes('SECRETWORDS'), 'prompt text is never kept');
+  const reply = counted.replies.find((r) => r.programs.length);
+  assert.deepEqual(reply.programs, ['npm test']);
+  assert.deepEqual(reply.words, { claudeWords: 7, absolutelyRight: 1 });
+  assert.equal(plain.replies.find((r) => r.programs.length).words, undefined, 'Claude words only when asked');
+  assert.ok(!/SECRET(DIR|SCRIPT|TOKEN|REPLY)/.test(JSON.stringify(counted)), 'commands and replies are never kept');
 });
 
 test('readHistory: word counts without the text', () => {
   const h = readHistory(DATA, { words: true });
-  assert.deepEqual(h[0].words, { please: 0, thanks: 0, sorry: 0, total: 3 });
+  assert.equal(h[0].words.total, 3);
+  assert.equal(h[0].words.please, 0);
   assert.ok(!JSON.stringify(h).includes('SECRET'));
 });

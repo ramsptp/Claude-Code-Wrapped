@@ -25,7 +25,7 @@ Options:
   --hide-projects      show "Project A, B, C…" instead of folder names
   --out <file>         where to save the report (default: ~/.claude-code-wrapped/wrapped-<year>.html)
   --no-open            save the report without opening the browser
-  --no-words           don't count "please", "thanks" and "sorry" in your prompts
+  --no-words           don't count words in your prompts or Claude's replies
   --style <name>       style to open in: zine, parchment, ember or telemetry
                        (you can switch styles in the report too)
   --json               print the raw stats as JSON (no report)

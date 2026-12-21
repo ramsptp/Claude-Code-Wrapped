@@ -13,6 +13,8 @@
  */
 
 import { emptyWords, addWords } from './words.js';
+import { displayModelName } from './stats.js';
+import { replyCost } from './prices.js';
 
 /** @typedef {'sessions'|'stats-cache'|'history'} DaySource */
 
@@ -35,7 +37,9 @@ import { emptyWords, addWords } from './words.js';
  * @property {number} linesRemoved
  * @property {number} activeMs      time spent that day (breaks over 30 min left out); 0 for /stats cache days
  * @property {number} interruptions times the person stopped Claude mid-reply
- * @property {import('./words.js').WordCounts} words  polite-word counts (never the text)
+ * @property {import('./words.js').WordCounts} words  word counts (never the text)
+ * @property {Record<string, number>} programs  well-known programs Claude ran with Bash ("git status")
+ * @property {number} apiCost       USD at Claude API list prices (replies with a known price)
  */
 
 /**
@@ -216,6 +220,10 @@ export function buildDetailedDays(folders, resolve = makeProjectResolver(folders
         if (r.model) day.tokensByModel[r.model] = (day.tokensByModel[r.model] ?? 0) + t;
         day.toolCalls += r.tools.length;
         for (const name of r.tools) day.tools[name] = (day.tools[name] ?? 0) + 1;
+        for (const name of r.programs ?? []) day.programs[name] = (day.programs[name] ?? 0) + 1;
+        addWords(day.words, r.words);
+        const cost = replyCost(displayModelName(r.model), r.usage);
+        if (cost) day.apiCost += cost;
         const project = resolve(r.project);
         if (project) day.projects[project] = (day.projects[project] ?? 0) + 1;
         touch(r.sessionId, project, r.ts, false);
@@ -253,7 +261,7 @@ export function emptyDay(date, source) {
     date, source, prompts: 0, messages: 0, sessions: 0, toolCalls: 0,
     tokens: 0, cacheRead: 0, cacheWrite: 0, tokensByModel: {}, tools: {},
     hours: new Array(24).fill(0), projects: {}, linesAdded: 0, linesRemoved: 0,
-    activeMs: 0, interruptions: 0, words: emptyWords(),
+    activeMs: 0, interruptions: 0, words: emptyWords(), programs: {}, apiCost: 0,
   };
 }
 
