@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.1 (2026-12-21)
 
 - The big-number slide shows the context Claude re-read before every reply as its own stat, and how many times over that is.
 - The footprint tiles say which is water and which is CO₂e.
