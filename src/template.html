@@ -104,6 +104,10 @@
   .split .hero { font-size: clamp(4rem, 9vw, 8.5rem); }
   .hero small { font-size: .32em; letter-spacing: -.01em; color: var(--ink-2); margin-left: .15em; }
   .lede { font-size: clamp(1.05rem, 1.8vw, 1.35rem); color: var(--ink-2); max-width: 38ch; margin: 1.2rem 0 0; }
+  .context-stat { margin: 2rem 0 0; padding-left: 1rem; border-left: 3px solid var(--accent-2); }
+  .context-num { font-family: var(--f-display); font-weight: var(--hw); color: var(--head); font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1; letter-spacing: -.03em; margin: 0; font-variant-numeric: tabular-nums; }
+  .context-num small { font-size: .38em; letter-spacing: 0; color: var(--ink-2); margin-left: .35em; font-weight: 500; }
+  .context-sub { color: var(--ink-2); max-width: 46ch; margin: .5rem 0 0; }
   .lede strong { color: var(--ink); font-weight: 700; }
   .accent { color: var(--accent); }
   .muted { color: var(--ink-3); }
@@ -270,7 +274,7 @@
   .slide > .inner { position: relative; z-index: 1; }
   .water { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--water); pointer-events: none; z-index: 0;
     transition: height 2.4s cubic-bezier(.2, .7, .2, 1) .3s; }
-  .water.up { height: calc(var(--level) * 100%); }
+  .water.up { height: var(--fill, calc(var(--level) * 100%)); }
   .water svg { position: absolute; left: 0; bottom: calc(100% - 1px); width: 200%; height: 16px; fill: var(--water); animation: wave 7s linear infinite; }
   @keyframes wave { to { transform: translateX(-50%); } }
   .chai-rain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
@@ -460,7 +464,26 @@ function chaiShower(slide) {
   setTimeout(() => box.remove(), 4000);
 }
 
+// Set where the water stops so its surface never lines up with the edge of a
+// box or a block of text, where it would look like a border.
+function placeWater(w) {
+  const slide = w.parentElement, box = slide.getBoundingClientRect();
+  const edges = [...slide.querySelectorAll(".tile, h2, .lede, details")].flatMap((el) => {
+    const r = el.getBoundingClientRect();
+    return r.height ? [box.bottom - r.top, box.bottom - r.bottom] : [];
+  });
+  let px = parseFloat(w.style.getPropertyValue("--level")) * box.height;
+  const gap = 36;
+  for (let i = 0; i < 6; i++) {
+    const near = edges.find((e) => Math.abs(e - px) < gap);
+    if (near == null) break;
+    px = near - gap; // drop just below that edge
+  }
+  w.style.setProperty("--fill", Math.max(40, px) + "px");
+}
+
 function playEffects(slide) {
+  slide.querySelectorAll(".water").forEach(placeWater);
   if (calm()) {
     slide.querySelectorAll(".water").forEach((w) => w.classList.add("up"));
     return;
@@ -595,7 +618,12 @@ function render() {
     reveal(h("p", { class: "hero", title: n.tokensFull + " tokens" }, count(n.tokens), h("small", null, "tokens")), 1),
     reveal(h("p", { class: "lede" }, "That's how much text you and Claude sent each other",
       n.books ? [", or ", h("strong", null, n.books)] : "",
-      n.cacheRead ? [". Claude also re-read ", h("strong", null, n.cacheRead), " tokens of context along the way."] : "."), 2),
+      "."), 2),
+    n.cacheRead ? reveal(h("div", { class: "context-stat" },
+      h("p", { class: "context-num", title: n.cacheReadFull + " tokens" }, "+ ", count(n.cacheRead), h("small", null, "tokens of context")),
+      h("p", { class: "context-sub" }, "Claude re-read your conversation before every reply",
+        n.rereadTimes ? [", so it read everything you two wrote ", h("strong", null, "about " + n.rereadTimes + " times over")] : "",
+        ". Those don't count in the big number.")), 2) : null,
     reveal(h("div", { class: "tiles" },
       [["Sessions", n.sessions], ["Prompts you typed", n.prompts], ["Days active", n.daysActive]].map(([l, v]) =>
         h("div", { class: "tile" }, h("div", { class: "label" }, l), h("div", { class: "value" }, v)))), 3)));
@@ -724,8 +752,8 @@ function render() {
       reveal(h("p", { class: "lede" }, "And between ", h("strong", null, count(fp.co2[0])), " and ", h("strong", null, count(fp.co2[1])), " of CO₂e for Claude's ",
         fp.replies, " replies. Nobody knows the exact number, not even us."), 2),
       reveal(h("div", { class: "tiles" },
-        fp.cups ? h("div", { class: "tile" }, h("div", { class: "label" }, "At most"), h("div", { class: "value" }, fp.cups), h("div", { class: "sub" }, "cups of tea")) : null,
-        fp.km ? h("div", { class: "tile" }, h("div", { class: "label" }, "At most"), h("div", { class: "value" }, fp.km + " km"), h("div", { class: "sub" }, "in an average petrol car")) : null), 3),
+        fp.cups ? h("div", { class: "tile" }, h("div", { class: "label" }, "Water, at most"), h("div", { class: "value" }, fp.cups), h("div", { class: "sub" }, "cups of tea")) : null,
+        fp.km ? h("div", { class: "tile" }, h("div", { class: "label" }, "CO₂e, at most"), h("div", { class: "value" }, fp.km + " km"), h("div", { class: "sub" }, "of driving a petrol car")) : null), 3),
       reveal(h("details", null, h("summary", null, "How we got this"),
         h("p", null, "There is no official per-reply figure for Claude, and published figures for AI models differ by more than 100×. ",
           "So each reply is counted as one AI response, at the lowest and the highest published per-response figures we found:"),
@@ -1067,7 +1095,7 @@ function animate() {
   if (!("IntersectionObserver" in window)) {
     document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
     grow(document);
-    document.querySelectorAll(".water").forEach((w) => w.classList.add("up"));
+    document.querySelectorAll(".water").forEach((w) => (placeWater(w), w.classList.add("up")));
     return;
   }
   const fx = new IntersectionObserver((entries) => {
@@ -1107,7 +1135,7 @@ if (params.has("card") && V && !V.empty && V.card) {
     document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
     document.querySelectorAll(".bar[data-h]").forEach((b) => (b.style.height = b.dataset.h + "%"));
     document.querySelectorAll(".fill[data-w]").forEach((b) => (b.style.width = `calc((100% - 5rem) * ${b.dataset.w})`));
-    document.querySelectorAll(".water").forEach((w) => w.classList.add("up"));
+    document.querySelectorAll(".water").forEach((w) => (placeWater(w), w.classList.add("up")));
     // Show only the chosen slide, so it sits at the top of the page.
     document.querySelectorAll(".slide").forEach((el, i) => { if (i !== Number(shot[1])) el.style.display = "none"; });
   } else {
