@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 (2026-12-21)
+
+- **Your year at a glance:** a new slide with hours spent with Claude Code, days, sessions and projects this year, and how often you used it.
+- **More context:** "Where it started" is labelled all-time (and says "your second year together" when it applies), and slides compare numbers to things you know: copies of *War and Peace*, nights past midnight, printed pages.
+- **Your manners:** how often you typed please, thanks and sorry, words typed, and times you stopped Claude mid-reply. Counted on your computer, numbers only; `--no-words` turns it off.
+- **Your footprint, roughly:** a water and CO₂e range based on published AI estimates, with the sources linked.
+- Fixed: "[Request interrupted by user]" notes were counted as prompts you typed.
+
 ## 1.1.0 (2026-12-20)
 
 - **Four styles:** Zine, Parchment, Ember and Telemetry. Switch with the picker in the top-right corner of the report; it remembers your pick. `--style <name>` sets the one it opens in.
