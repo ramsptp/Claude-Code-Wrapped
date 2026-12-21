@@ -111,6 +111,12 @@ test('report: style choice', async () => {
   assert.throws(() => buildReport(s, { now: NOW, style: 'neon' }), /Unknown style "neon"/);
 });
 
+test('report: the card footer can be turned off', async () => {
+  const html = buildReport(await stats(), { now: NOW });
+  assert.match(html, /type: "checkbox", checked: true/, 'footer checkbox, on by default');
+  assert.match(html, /if \(!showFooter\) return;/, 'footer skipped when off');
+});
+
 test('report: every personality has a badge', async () => {
   const html = buildReport(await stats(), { now: NOW });
   for (const id of ['night-shift', 'bash-goblin', 'weekend-warrior', 'marathoner', 'refactorer', 'explorer', 'builder', 'early-bird', 'collaborator']) {

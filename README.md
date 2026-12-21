@@ -39,7 +39,7 @@ A scrolling report that opens in your browser, slide by slide:
 - **Your manners:** how often you said please, thanks and sorry, and how often you stopped Claude mid-reply
 - **Your footprint, roughly:** a water and carbon range based on published AI estimates, with the sources linked
 - **Your personality:** The Bash Goblin, The Refactorer, The Night Shift, The Explorer and more, each with its own badge
-- **A share card** (1080×1350, fits Instagram, X and LinkedIn) with a download button, and your name and photo if you want them
+- **A share card** (1080×1350, fits Instagram, X and LinkedIn) with a download button, your name and photo if you want them, and a checkbox to hide the "Get yours" line at the bottom
 
 ### Four styles
 
