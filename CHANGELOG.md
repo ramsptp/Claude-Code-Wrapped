@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- One scroll, swipe or arrow key moves exactly one slide (Home and End jump to the ends). Slides taller than the screen scroll through first.
+- The first page shows a "Scroll or press" hint with arrow keys.
+
 ## 1.4.1 (2026-12-21)
 
 - The big-number slide shows the context Claude re-read before every reply as its own stat, and how many times over that is.
