@@ -117,6 +117,7 @@
   /* Zine: stamped labels, misregistered ink, scribbled underlines */
   html[data-style="zine"] .kicker { display: inline-block; color: var(--accent); border: 2px solid currentColor; padding: .3em .7em; rotate: -1.5deg; }
   html[data-style="zine"] h1, html[data-style="zine"] .hero { text-shadow: 3px 3px 0 rgba(183, 34, 22, .26); }
+  html[data-style="zine"] h1 + .lede { margin-top: 2rem; }
   html[data-style="zine"] h2 { font-family: var(--f-sub); font-weight: 400; letter-spacing: -.01em; }
   html[data-style="zine"] .accent { text-decoration: underline wavy var(--accent-2); text-decoration-thickness: .08em; text-underline-offset: .14em; text-decoration-skip-ink: none; }
   /* Parchment and Ember: calm serif headlines */
@@ -133,6 +134,10 @@
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; margin-top: 3rem; }
   .tile { position: relative; background: var(--panel); border: var(--tile-border); box-shadow: var(--tile-shadow); border-radius: var(--radius); padding: 1.3rem 1.4rem; }
   .tile .label { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+  .tile .sub { font-size: .85rem; color: var(--ink-2); margin-top: .2rem; }
+  details p, details ul { max-width: 62ch; margin: .7rem 0 0; line-height: 1.5; }
+  details ul { padding-left: 1.2rem; }
+  details li { margin-top: .3rem; }
   .tile .value { font-family: var(--f-display); font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: var(--hw); letter-spacing: -.02em; margin-top: .3rem; color: var(--head); font-variant-numeric: tabular-nums; }
   html[data-style="zine"] .tile:nth-child(2) { rotate: .6deg; }
   html[data-style="zine"] .tile:nth-child(3) { rotate: -.5deg; }
@@ -276,7 +281,7 @@
 <div class="tip" id="tip" role="tooltip"></div>
 <script>
 "use strict";
-const V = {"title":"Your 2026 with Claude Code","year":"2026","empty":false,"coverage":"Based on 214 active days (Jan 1 to Dec 20). Tools, models and lines changed cover the 27 days with full detail, from Nov 21.","rangeText":"Jan 1 – Dec 20","first":{"date":"January 5, 2026","projects":"6","startups":"214"},"numbers":{"tokens":"52.7M","tokensFull":"52,742,083","sessions":"410","prompts":"614","daysActive":"214","cacheRead":"227M"},"rhythm":{"favorite":"10pm","label":"Night Owl","hours":[{"hour":"12am","count":68,"share":0.03023566029346376},{"hour":"1am","count":10,"share":0.004446420631391729},{"hour":"2am","count":0,"share":0},{"hour":"3am","count":0,"share":0},{"hour":"4am","count":0,"share":0},{"hour":"5am","count":0,"share":0},{"hour":"6am","count":0,"share":0},{"hour":"7am","count":0,"share":0},{"hour":"8am","count":0,"share":0},{"hour":"9am","count":100,"share":0.044464206313917294},{"hour":"10am","count":168,"share":0.07469986660738105},{"hour":"11am","count":205,"share":0.09115162294353046},{"hour":"12pm","count":90,"share":0.040017785682525564},{"hour":"1pm","count":110,"share":0.048910626945309024},{"hour":"2pm","count":146,"share":0.06491774121831925},{"hour":"3pm","count":180,"share":0.08003557136505113},{"hour":"4pm","count":149,"share":0.06625166740773678},{"hour":"5pm","count":129,"share":0.057358826144953315},{"hour":"6pm","count":79,"share":0.035126722987994664},{"hour":"7pm","count":92,"share":0.04090706980880391},{"hour":"8pm","count":129,"share":0.057358826144953315},{"hour":"9pm","count":164,"share":0.07292129835482436},{"hour":"10pm","count":262,"share":0.11649622054246332},{"hour":"11pm","count":168,"share":0.07469986660738105}],"favoriteIndex":22,"max":262,"weekend":{"weekdayPct":85,"weekendPct":15}},"streak":{"days":"13","plural":true,"range":"Nov 21 – Dec 3","busiestMonth":"August 2026","busiestDay":{"date":"January 7, 2026","messages":"698"}},"tools":[{"name":"Edit","value":"996","pct":1},{"name":"Read","value":"617","pct":0.6194779116465864},{"name":"Bash","value":"432","pct":0.43373493975903615},{"name":"Grep","value":"248","pct":0.24899598393574296},{"name":"Write","value":"209","pct":0.20983935742971888}],"projects":[{"name":"pixel-forge","value":"1,166","pct":1},{"name":"api-gateway","value":"784","pct":0.6723842195540308},{"name":"portfolio","value":"572","pct":0.49056603773584906},{"name":"ml-notebooks","value":"480","pct":0.411663807890223},{"name":"rust-raytracer","value":"239","pct":0.20497427101200685}],"models":[{"name":"Opus 4.7","value":"18.8M","pct":1},{"name":"Opus 5","value":"18.2M","pct":0.9664930976803081},{"name":"Sonnet 4.6","value":"12.1M","pct":0.6449743664772801},{"name":"Opus 5.5","value":"3M","pct":0.16173316643659733},{"name":"Sonnet 5.5","value":"636K","pct":0.03383246059198809}],"session":{"duration":"3h 5m","date":"December 15, 2026","project":"ml-notebooks","messages":"119"},"lines":{"added":"22,092","removed":"6,380"},"personality":{"id":"refactorer","name":"The Refactorer","emoji":"🔧","reason":"Claude edited existing files 4.8× more often than it wrote new ones."},"card":{"kicker":"Claude Code Wrapped 2026","title":"My 2026 with Claude Code","stats":[["Tokens","52.7M"],["Sessions","410"],["Days active","214"],["Longest streak","13 days"],["Favorite hour","10pm"],["Top tool","Edit"]],"cta":"Get yours: npx wrappedclaudecode","url":"github.com/ramsptp/Claude-Code-Wrapped","filename":"claude-code-wrapped-2026.png"},"detailedOnly":true,"repoUrl":"https://github.com/ramsptp/Claude-Code-Wrapped","generated":"December 20, 2026","style":null};
+const V = {"title":"Your 2026 with Claude Code","year":"2026","empty":false,"coverage":"Based on 210 active days (Jan 1 to Dec 18). Tools, models and lines changed cover the 23 days with full detail, from Nov 21.","rangeText":"Jan 1 – Dec 18","first":{"date":"March 14, 2025","monthYear":"March 2025","before":true,"togetherText":"This is your second year together.","projects":"6","startups":"214"},"glance":{"heading":"Your 2026 at a glance","time":"58","timeUnit":"hours","days":"210","sessions":"399","projects":"6","often":"more than half of all days","movies":"29","partial":"Time is counted on the 23 of your 210 days that still have timestamps."},"lateNights":29,"pages":"256","manners":{"please":"130","thanks":"60","sorry":8,"verdict":"Claude feels very appreciated.","typed":"14,158","typedLike":"about 16% of a novel","interruptions":"30","interruptQuip":null},"footprint":{"replies":"74,131","water":["19 L","3,336 L"],"co2":["2.2 kg","85 kg"],"cups":"13,344","km":"497","sources":[{"label":"Google's measurement of a median Gemini text prompt (2025)","url":"https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference"},{"label":"Mistral's life-cycle analysis of a 400-token Le Chat reply (2025)","url":"https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai"},{"label":"UK government conversion factors, average petrol car (about 170 g CO₂e per km)","url":"https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting"}]},"numbers":{"tokens":"51.6M","tokensFull":"51,594,887","sessions":"399","prompts":"441","daysActive":"210","cacheRead":"156M","books":"about 66 copies of War and Peace"},"rhythm":{"favorite":"10pm","label":"Night Owl","hours":[{"hour":"12am","count":41,"share":0.0197495183044316},{"hour":"1am","count":10,"share":0.004816955684007707},{"hour":"2am","count":1,"share":0.0004816955684007707},{"hour":"3am","count":0,"share":0},{"hour":"4am","count":0,"share":0},{"hour":"5am","count":0,"share":0},{"hour":"6am","count":0,"share":0},{"hour":"7am","count":0,"share":0},{"hour":"8am","count":0,"share":0},{"hour":"9am","count":80,"share":0.038535645472061654},{"hour":"10am","count":154,"share":0.07418111753371869},{"hour":"11am","count":193,"share":0.09296724470134875},{"hour":"12pm","count":120,"share":0.057803468208092484},{"hour":"1pm","count":126,"share":0.06069364161849711},{"hour":"2pm","count":136,"share":0.06551059730250482},{"hour":"3pm","count":160,"share":0.07707129094412331},{"hour":"4pm","count":114,"share":0.05491329479768786},{"hour":"5pm","count":94,"share":0.04527938342967245},{"hour":"6pm","count":55,"share":0.026493256262042388},{"hour":"7pm","count":85,"share":0.04094412331406551},{"hour":"8pm","count":134,"share":0.06454720616570328},{"hour":"9pm","count":183,"share":0.08815028901734104},{"hour":"10pm","count":247,"share":0.11897880539499037},{"hour":"11pm","count":143,"share":0.06888246628131021}],"favoriteIndex":22,"max":247,"weekend":{"weekdayPct":85,"weekendPct":15}},"streak":{"days":"12","plural":true,"range":"Dec 7 – Dec 18","busiestMonth":"August 2026","busiestDay":{"date":"January 7, 2026","messages":"698"}},"tools":[{"name":"Edit","value":"664","pct":1},{"name":"Read","value":"441","pct":0.6641566265060241},{"name":"Bash","value":"279","pct":0.42018072289156627},{"name":"Grep","value":"154","pct":0.2319277108433735},{"name":"Write","value":"134","pct":0.20180722891566266}],"projects":[{"name":"api-gateway","value":"891","pct":1},{"name":"pixel-forge","value":"553","pct":0.6206509539842873},{"name":"portfolio","value":"363","pct":0.4074074074074074},{"name":"rust-raytracer","value":"283","pct":0.3176206509539843},{"name":"dotfiles","value":"154","pct":0.1728395061728395}],"models":[{"name":"Opus 4.7","value":"18.8M","pct":1},{"name":"Opus 5","value":"18.2M","pct":0.9664930976803081},{"name":"Sonnet 4.6","value":"12.1M","pct":0.6449743664772801},{"name":"Opus 5.5","value":"2.1M","pct":0.110842878722811},{"name":"Sonnet 5.5","value":"445K","pct":0.02366681439287959}],"session":{"duration":"3h 12m","date":"December 4, 2026","project":"api-gateway","messages":"128"},"lines":{"added":"12,817","removed":"4,872"},"personality":{"id":"refactorer","name":"The Refactorer","emoji":"🔧","reason":"Claude edited existing files 5× more often than it wrote new ones."},"card":{"kicker":"Claude Code Wrapped 2026","title":"My 2026 with Claude Code","stats":[["Tokens","51.6M"],["Sessions","399"],["Days active","210"],["Longest streak","12 days"],["Favorite hour","10pm"],["Top tool","Edit"]],"cta":"Get yours: npx wrappedclaudecode","url":"github.com/ramsptp/Claude-Code-Wrapped","filename":"claude-code-wrapped-2026.png"},"detailedOnly":true,"repoUrl":"https://github.com/ramsptp/Claude-Code-Wrapped","generated":"December 20, 2026","style":null};
 
 // ---------- Styles ----------
 // The page colors and fonts live in CSS (html[data-style]); this is what the
@@ -435,11 +440,33 @@ function render() {
 
   // 2. First day
   if (V.first) {
+    const f = V.first;
     out.push(slide("",
       reveal(h("p", { class: "kicker" }, "Where it started")),
-      reveal(h("h1", null, "You met Claude Code on ", h("span", { class: "accent" }, V.first.date), "."), 1),
-      reveal(h("p", { class: "lede" }, "Since then you've opened it ", h("strong", null, V.first.startups), " times across ",
-        h("strong", null, V.first.projects), " project folders."), 2)));
+      reveal(f.before
+        ? h("h1", null, "You've been using Claude Code since ", h("span", { class: "accent" }, f.monthYear), ".")
+        : h("h1", null, "You met Claude Code on ", h("span", { class: "accent" }, f.date), "."), 1),
+      reveal(h("p", { class: "lede" }, f.togetherText ? [f.togetherText, " "] : "",
+        f.before ? "All time, you've opened it " : "Since then you've opened it ",
+        h("strong", null, f.startups), " times across ", h("strong", null, f.projects), " project folders."), 2),
+      reveal(h("p", { class: "note" }, "All-time numbers. Everything after this is just this " + (V.year ? "year" : "date range") + "."), 3)));
+  }
+
+  // 3. At a glance (this year)
+  if (V.glance) {
+    const g = V.glance;
+    out.push(slide("",
+      reveal(h("p", { class: "kicker" }, g.heading)),
+      g.time
+        ? reveal(h("p", { class: "hero" }, g.time, g.timeUnit ? h("small", null, g.timeUnit) : null), 1)
+        : reveal(h("p", { class: "hero" }, g.days, h("small", null, "days")), 1),
+      reveal(h("p", { class: "lede" },
+        g.time ? ["spent with Claude Code, across ", h("strong", null, g.days + " days"), ", "] : ["with Claude Code, across "],
+        h("strong", null, g.sessions + " sessions"),
+        g.projects ? [" and ", h("strong", null, g.projects + (g.projects === "1" ? " project" : " projects"))] : "",
+        ". That's ", h("strong", null, g.often), ".",
+        g.movies ? ` Enough time to watch ${g.movies} movies.` : ""), 2),
+      g.partial ? reveal(h("p", { class: "note" }, g.partial, " Claude Code deletes older detail after about 30 days."), 3) : null));
   }
 
   // 3. Big numbers (one hero: tokens)
@@ -448,7 +475,8 @@ function render() {
     reveal(h("p", { class: "kicker" }, "The big number")),
     reveal(h("p", { class: "hero", title: n.tokensFull + " tokens" }, n.tokens, h("small", null, "tokens")), 1),
     reveal(h("p", { class: "lede" }, "That's how much text you and Claude sent each other",
-      n.cacheRead ? [" — and Claude re-read ", h("strong", null, n.cacheRead), " tokens of context along the way."] : "."), 2),
+      n.books ? [", or ", h("strong", null, n.books)] : "",
+      n.cacheRead ? [". Claude also re-read ", h("strong", null, n.cacheRead), " tokens of context along the way."] : "."), 2),
     reveal(h("div", { class: "tiles" },
       [["Sessions", n.sessions], ["Prompts you typed", n.prompts], ["Days active", n.daysActive]].map(([l, v]) =>
         h("div", { class: "tile" }, h("div", { class: "label" }, l), h("div", { class: "value" }, v)))), 3)));
@@ -459,7 +487,8 @@ function render() {
     const left = h("div", null,
       reveal(h("p", { class: "kicker" }, "Your rhythm")),
       reveal(h("p", { class: "hero" }, r.favorite), 1),
-      reveal(h("p", { class: "lede" }, "Your favorite hour. That makes you ", h("strong", null, `${/^[AEIOU]/.test(r.label) ? "an" : "a"} ${r.label}`), "."), 2));
+      reveal(h("p", { class: "lede" }, "Your favorite hour. That makes you ", h("strong", null, `${/^[AEIOU]/.test(r.label) ? "an" : "a"} ${r.label}`), ".",
+        V.lateNights ? [" You were still at it after midnight on ", h("strong", null, V.lateNights === 1 ? "1 night" : V.lateNights + " nights"), "."] : ""), 2));
     const right = h("div", null, reveal(hoursChart(r), 2));
     if (r.weekend) {
       right.append(reveal(h("div", null,
@@ -512,10 +541,51 @@ function render() {
         `, started ${V.session.date}. Breaks over 30 minutes don't count.`), 2) : null,
       V.lines ? reveal(h("div", { class: "lines" },
         h("div", { class: "add" }, "+" + V.lines.added, h("span", null, "lines added")),
-        h("div", { class: "rem" }, "−" + V.lines.removed, h("span", null, "lines removed"))), 3) : null));
+        h("div", { class: "rem" }, "−" + V.lines.removed, h("span", null, "lines removed"))), 3) : null,
+      V.pages ? reveal(h("p", { class: "note" }, `Printed out, the lines added would fill about ${V.pages} pages.`), 3) : null));
   }
 
-  // 9. Personality
+  // Manners
+  if (V.manners) {
+    const m = V.manners;
+    const kids = [reveal(h("p", { class: "kicker" }, "Your manners"))];
+    if (m.please != null) {
+      kids.push(reveal(h("h1", null, "You said ", h("span", { class: "accent" }, "please"), " " + m.please + " times."), 1));
+      kids.push(reveal(h("p", { class: "lede" }, "And ", h("strong", null, "thanks"), ` ${m.thanks} times`,
+        m.sorry ? [", and ", h("strong", null, "sorry"), ` ${m.sorry} time${m.sorry === 1 ? "" : "s"} (to an AI)`] : "",
+        ". ", m.verdict), 2));
+      kids.push(reveal(h("div", { class: "tiles" },
+        m.typed ? h("div", { class: "tile" }, h("div", { class: "label" }, "Words you typed"), h("div", { class: "value" }, m.typed),
+          m.typedLike ? h("div", { class: "sub" }, m.typedLike) : null) : null,
+        m.interruptions ? h("div", { class: "tile" }, h("div", { class: "label" }, "Times you stopped Claude"), h("div", { class: "value" }, m.interruptions),
+          m.interruptQuip ? h("div", { class: "sub" }, m.interruptQuip) : null) : null), 3));
+      kids.push(reveal(h("p", { class: "note" }, "Counted on your computer. Your prompts are never saved or shown, only these numbers. Turn it off with ",
+        h("code", null, "--no-words"), "."), 3));
+    } else {
+      kids.push(reveal(h("h1", null, "You stopped Claude mid-reply ", h("span", { class: "accent" }, m.interruptions), " times."), 1));
+      if (m.interruptQuip) kids.push(reveal(h("p", { class: "lede" }, m.interruptQuip), 2));
+    }
+    out.push(slide("", ...kids));
+  }
+
+  // Footprint
+  if (V.footprint) {
+    const fp = V.footprint;
+    out.push(slide("",
+      reveal(h("p", { class: "kicker" }, "Your footprint (roughly)")),
+      reveal(h("h2", null, "Somewhere between ", h("span", { class: "accent" }, fp.water[0]), " and ", h("span", { class: "accent" }, fp.water[1]), " of water."), 1),
+      reveal(h("p", { class: "lede" }, "And between ", h("strong", null, fp.co2[0]), " and ", h("strong", null, fp.co2[1]), " of CO₂e for Claude's ",
+        fp.replies, " replies. Nobody knows the exact number, not even us."), 2),
+      reveal(h("div", { class: "tiles" },
+        fp.cups ? h("div", { class: "tile" }, h("div", { class: "label" }, "At most"), h("div", { class: "value" }, fp.cups), h("div", { class: "sub" }, "cups of tea")) : null,
+        fp.km ? h("div", { class: "tile" }, h("div", { class: "label" }, "At most"), h("div", { class: "value" }, fp.km + " km"), h("div", { class: "sub" }, "in an average petrol car")) : null), 3),
+      reveal(h("details", null, h("summary", null, "How we got this"),
+        h("p", null, "There is no official per-reply figure for Claude, and published figures for AI models differ by more than 100×. ",
+          "So each reply is counted as one AI response, at the lowest and the highest published per-response figures we found:"),
+        h("ul", null, fp.sources.map((src) => h("li", null, h("a", { href: src.url, target: "_blank", rel: "noopener" }, src.label))))), 3)));
+  }
+
+  // Personality
   const p = V.personality;
   onStyleChange.push((st) => document.querySelectorAll("img.badge").forEach((img) => (img.src = badgeSrc(p.id, st))));
   out.push(slide("persona",

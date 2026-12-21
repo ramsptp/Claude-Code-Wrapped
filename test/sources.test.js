@@ -158,3 +158,32 @@ test('loadAll: reads every folder and source', async () => {
   assert.equal(other.sessions[0].prompts.length, 1);
   assert.equal(other.statsCache, null);
 });
+
+// ---------- words and interruptions ----------
+
+import { countWords } from '../src/words.js';
+
+test('countWords: polite words, ignoring pasted code and tool tags', () => {
+  assert.deepEqual(countWords('Please fix it, thanks! Sorry, pleased? ```please``` <ide_selection>sorry</ide_selection> thank you'),
+    { please: 1, thanks: 2, sorry: 1, total: 8 });
+  assert.deepEqual(countWords(''), { please: 0, thanks: 0, sorry: 0, total: 0 });
+});
+
+test('readSessionFile: counts words only when asked, and interruptions are not prompts', async () => {
+  const file = path.join(DATA, 'projects', 'C--code-demo', 'sess-1.jsonl');
+  const plain = await readSessionFile(file);
+  assert.equal(plain.prompts.length, 2);
+  assert.equal(plain.prompts[0].words, undefined);
+  assert.equal(plain.interruptions.length, 1);
+  const counted = await readSessionFile(file, { words: true });
+  assert.equal(counted.prompts[0].words.please, 1);
+  assert.equal(counted.prompts[0].words.thanks, 1);
+  assert.equal(counted.prompts[0].words.sorry, 0);
+  assert.ok(!JSON.stringify(counted).includes('SECRETWORDS'), 'prompt text is never kept');
+});
+
+test('readHistory: word counts without the text', () => {
+  const h = readHistory(DATA, { words: true });
+  assert.deepEqual(h[0].words, { please: 0, thanks: 0, sorry: 0, total: 3 });
+  assert.ok(!JSON.stringify(h).includes('SECRET'));
+});

@@ -107,6 +107,7 @@
   /* Zine: stamped labels, misregistered ink, scribbled underlines */
   html[data-style="zine"] .kicker { display: inline-block; color: var(--accent); border: 2px solid currentColor; padding: .3em .7em; rotate: -1.5deg; }
   html[data-style="zine"] h1, html[data-style="zine"] .hero { text-shadow: 3px 3px 0 rgba(183, 34, 22, .26); }
+  html[data-style="zine"] h1 + .lede { margin-top: 2rem; }
   html[data-style="zine"] h2 { font-family: var(--f-sub); font-weight: 400; letter-spacing: -.01em; }
   html[data-style="zine"] .accent { text-decoration: underline wavy var(--accent-2); text-decoration-thickness: .08em; text-underline-offset: .14em; text-decoration-skip-ink: none; }
   /* Parchment and Ember: calm serif headlines */
@@ -123,6 +124,10 @@
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; margin-top: 3rem; }
   .tile { position: relative; background: var(--panel); border: var(--tile-border); box-shadow: var(--tile-shadow); border-radius: var(--radius); padding: 1.3rem 1.4rem; }
   .tile .label { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+  .tile .sub { font-size: .85rem; color: var(--ink-2); margin-top: .2rem; }
+  details p, details ul { max-width: 62ch; margin: .7rem 0 0; line-height: 1.5; }
+  details ul { padding-left: 1.2rem; }
+  details li { margin-top: .3rem; }
   .tile .value { font-family: var(--f-display); font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: var(--hw); letter-spacing: -.02em; margin-top: .3rem; color: var(--head); font-variant-numeric: tabular-nums; }
   html[data-style="zine"] .tile:nth-child(2) { rotate: .6deg; }
   html[data-style="zine"] .tile:nth-child(3) { rotate: -.5deg; }
@@ -425,11 +430,33 @@ function render() {
 
   // 2. First day
   if (V.first) {
+    const f = V.first;
     out.push(slide("",
       reveal(h("p", { class: "kicker" }, "Where it started")),
-      reveal(h("h1", null, "You met Claude Code on ", h("span", { class: "accent" }, V.first.date), "."), 1),
-      reveal(h("p", { class: "lede" }, "Since then you've opened it ", h("strong", null, V.first.startups), " times across ",
-        h("strong", null, V.first.projects), " project folders."), 2)));
+      reveal(f.before
+        ? h("h1", null, "You've been using Claude Code since ", h("span", { class: "accent" }, f.monthYear), ".")
+        : h("h1", null, "You met Claude Code on ", h("span", { class: "accent" }, f.date), "."), 1),
+      reveal(h("p", { class: "lede" }, f.togetherText ? [f.togetherText, " "] : "",
+        f.before ? "All time, you've opened it " : "Since then you've opened it ",
+        h("strong", null, f.startups), " times across ", h("strong", null, f.projects), " project folders."), 2),
+      reveal(h("p", { class: "note" }, "All-time numbers. Everything after this is just this " + (V.year ? "year" : "date range") + "."), 3)));
+  }
+
+  // 3. At a glance (this year)
+  if (V.glance) {
+    const g = V.glance;
+    out.push(slide("",
+      reveal(h("p", { class: "kicker" }, g.heading)),
+      g.time
+        ? reveal(h("p", { class: "hero" }, g.time, g.timeUnit ? h("small", null, g.timeUnit) : null), 1)
+        : reveal(h("p", { class: "hero" }, g.days, h("small", null, "days")), 1),
+      reveal(h("p", { class: "lede" },
+        g.time ? ["spent with Claude Code, across ", h("strong", null, g.days + " days"), ", "] : ["with Claude Code, across "],
+        h("strong", null, g.sessions + " sessions"),
+        g.projects ? [" and ", h("strong", null, g.projects + (g.projects === "1" ? " project" : " projects"))] : "",
+        ". That's ", h("strong", null, g.often), ".",
+        g.movies ? ` Enough time to watch ${g.movies} movies.` : ""), 2),
+      g.partial ? reveal(h("p", { class: "note" }, g.partial, " Claude Code deletes older detail after about 30 days."), 3) : null));
   }
 
   // 3. Big numbers (one hero: tokens)
@@ -438,7 +465,8 @@ function render() {
     reveal(h("p", { class: "kicker" }, "The big number")),
     reveal(h("p", { class: "hero", title: n.tokensFull + " tokens" }, n.tokens, h("small", null, "tokens")), 1),
     reveal(h("p", { class: "lede" }, "That's how much text you and Claude sent each other",
-      n.cacheRead ? [" — and Claude re-read ", h("strong", null, n.cacheRead), " tokens of context along the way."] : "."), 2),
+      n.books ? [", or ", h("strong", null, n.books)] : "",
+      n.cacheRead ? [". Claude also re-read ", h("strong", null, n.cacheRead), " tokens of context along the way."] : "."), 2),
     reveal(h("div", { class: "tiles" },
       [["Sessions", n.sessions], ["Prompts you typed", n.prompts], ["Days active", n.daysActive]].map(([l, v]) =>
         h("div", { class: "tile" }, h("div", { class: "label" }, l), h("div", { class: "value" }, v)))), 3)));
@@ -449,7 +477,8 @@ function render() {
     const left = h("div", null,
       reveal(h("p", { class: "kicker" }, "Your rhythm")),
       reveal(h("p", { class: "hero" }, r.favorite), 1),
-      reveal(h("p", { class: "lede" }, "Your favorite hour. That makes you ", h("strong", null, `${/^[AEIOU]/.test(r.label) ? "an" : "a"} ${r.label}`), "."), 2));
+      reveal(h("p", { class: "lede" }, "Your favorite hour. That makes you ", h("strong", null, `${/^[AEIOU]/.test(r.label) ? "an" : "a"} ${r.label}`), ".",
+        V.lateNights ? [" You were still at it after midnight on ", h("strong", null, V.lateNights === 1 ? "1 night" : V.lateNights + " nights"), "."] : ""), 2));
     const right = h("div", null, reveal(hoursChart(r), 2));
     if (r.weekend) {
       right.append(reveal(h("div", null,
@@ -502,10 +531,51 @@ function render() {
         `, started ${V.session.date}. Breaks over 30 minutes don't count.`), 2) : null,
       V.lines ? reveal(h("div", { class: "lines" },
         h("div", { class: "add" }, "+" + V.lines.added, h("span", null, "lines added")),
-        h("div", { class: "rem" }, "−" + V.lines.removed, h("span", null, "lines removed"))), 3) : null));
+        h("div", { class: "rem" }, "−" + V.lines.removed, h("span", null, "lines removed"))), 3) : null,
+      V.pages ? reveal(h("p", { class: "note" }, `Printed out, the lines added would fill about ${V.pages} pages.`), 3) : null));
   }
 
-  // 9. Personality
+  // Manners
+  if (V.manners) {
+    const m = V.manners;
+    const kids = [reveal(h("p", { class: "kicker" }, "Your manners"))];
+    if (m.please != null) {
+      kids.push(reveal(h("h1", null, "You said ", h("span", { class: "accent" }, "please"), " " + m.please + " times."), 1));
+      kids.push(reveal(h("p", { class: "lede" }, "And ", h("strong", null, "thanks"), ` ${m.thanks} times`,
+        m.sorry ? [", and ", h("strong", null, "sorry"), ` ${m.sorry} time${m.sorry === 1 ? "" : "s"} (to an AI)`] : "",
+        ". ", m.verdict), 2));
+      kids.push(reveal(h("div", { class: "tiles" },
+        m.typed ? h("div", { class: "tile" }, h("div", { class: "label" }, "Words you typed"), h("div", { class: "value" }, m.typed),
+          m.typedLike ? h("div", { class: "sub" }, m.typedLike) : null) : null,
+        m.interruptions ? h("div", { class: "tile" }, h("div", { class: "label" }, "Times you stopped Claude"), h("div", { class: "value" }, m.interruptions),
+          m.interruptQuip ? h("div", { class: "sub" }, m.interruptQuip) : null) : null), 3));
+      kids.push(reveal(h("p", { class: "note" }, "Counted on your computer. Your prompts are never saved or shown, only these numbers. Turn it off with ",
+        h("code", null, "--no-words"), "."), 3));
+    } else {
+      kids.push(reveal(h("h1", null, "You stopped Claude mid-reply ", h("span", { class: "accent" }, m.interruptions), " times."), 1));
+      if (m.interruptQuip) kids.push(reveal(h("p", { class: "lede" }, m.interruptQuip), 2));
+    }
+    out.push(slide("", ...kids));
+  }
+
+  // Footprint
+  if (V.footprint) {
+    const fp = V.footprint;
+    out.push(slide("",
+      reveal(h("p", { class: "kicker" }, "Your footprint (roughly)")),
+      reveal(h("h2", null, "Somewhere between ", h("span", { class: "accent" }, fp.water[0]), " and ", h("span", { class: "accent" }, fp.water[1]), " of water."), 1),
+      reveal(h("p", { class: "lede" }, "And between ", h("strong", null, fp.co2[0]), " and ", h("strong", null, fp.co2[1]), " of CO₂e for Claude's ",
+        fp.replies, " replies. Nobody knows the exact number, not even us."), 2),
+      reveal(h("div", { class: "tiles" },
+        fp.cups ? h("div", { class: "tile" }, h("div", { class: "label" }, "At most"), h("div", { class: "value" }, fp.cups), h("div", { class: "sub" }, "cups of tea")) : null,
+        fp.km ? h("div", { class: "tile" }, h("div", { class: "label" }, "At most"), h("div", { class: "value" }, fp.km + " km"), h("div", { class: "sub" }, "in an average petrol car")) : null), 3),
+      reveal(h("details", null, h("summary", null, "How we got this"),
+        h("p", null, "There is no official per-reply figure for Claude, and published figures for AI models differ by more than 100×. ",
+          "So each reply is counted as one AI response, at the lowest and the highest published per-response figures we found:"),
+        h("ul", null, fp.sources.map((src) => h("li", null, h("a", { href: src.url, target: "_blank", rel: "noopener" }, src.label))))), 3)));
+  }
+
+  // Personality
   const p = V.personality;
   onStyleChange.push((st) => document.querySelectorAll("img.badge").forEach((img) => (img.src = badgeSrc(p.id, st))));
   out.push(slide("persona",

@@ -12,6 +12,8 @@
  * separately for detailed days.
  */
 
+import { emptyWords, addWords } from './words.js';
+
 /** @typedef {'sessions'|'stats-cache'|'history'} DaySource */
 
 /**
@@ -31,6 +33,9 @@
  * @property {Record<string, number>} projects  folder path -> messages
  * @property {number} linesAdded
  * @property {number} linesRemoved
+ * @property {number} activeMs      time spent that day (breaks over 30 min left out); 0 for /stats cache days
+ * @property {number} interruptions times the person stopped Claude mid-reply
+ * @property {import('./words.js').WordCounts} words  polite-word counts (never the text)
  */
 
 /**
@@ -107,6 +112,7 @@ export function mergeSources(folders, archive = null) {
   //    to /stats cache days (which have no hours of their own).
   const seenHistory = new Set();
   const historySessions = {};
+  const historyTimes = {}; // session -> prompt times on history days, for time spent
   for (const f of folders) {
     for (const h of f.history) {
       const key = `${h.ts}|${h.project}`;
@@ -120,6 +126,8 @@ export function mergeSources(folders, archive = null) {
       if (day.source === 'history') {
         day.prompts++;
         day.messages++;
+        addWords(day.words, h.words);
+        (historyTimes[h.sessionId ?? `${h.project}|${date}`] ??= []).push(h.ts);
         const project = resolve(h.project);
         if (project) day.projects[project] = (day.projects[project] ?? 0) + 1;
         (historySessions[date] ??= new Set()).add(h.sessionId ?? `${h.project}`);
@@ -127,6 +135,8 @@ export function mergeSources(folders, archive = null) {
       }
     }
   }
+
+  for (const ts of Object.values(historyTimes)) allocateActive(ts, days, 'history');
 
   // Meta from ~/.claude.json (dedupe by file: two folders may share one).
   const seenFiles = new Set();
@@ -187,6 +197,7 @@ export function buildDetailedDays(folders, resolve = makeProjectResolver(folders
         day.prompts++;
         day.messages++;
         day.hours[new Date(p.ts).getHours()]++;
+        addWords(day.words, p.words);
         const project = resolve(p.project);
         if (project) day.projects[project] = (day.projects[project] ?? 0) + 1;
         touch(p.sessionId, project, p.ts, true);
@@ -209,6 +220,12 @@ export function buildDetailedDays(folders, resolve = makeProjectResolver(folders
         if (project) day.projects[project] = (day.projects[project] ?? 0) + 1;
         touch(r.sessionId, project, r.ts, false);
       }
+      for (const it of file.interruptions ?? []) {
+        const ikey = `i|${it.sessionId}|${it.ts}`;
+        if (seenReplies.has(ikey)) continue;
+        seenReplies.add(ikey);
+        (days[dayKey(it.ts)] ??= emptyDay(dayKey(it.ts), 'sessions')).interruptions++;
+      }
       Object.assign(costs, file.costs);
     }
   }
@@ -222,7 +239,10 @@ export function buildDetailedDays(folders, resolve = makeProjectResolver(folders
     day.linesRemoved += c.linesRemoved;
   }
   for (const [date, set] of Object.entries(daySessions)) days[date].sessions = set.size;
-  for (const [sid, ts] of Object.entries(times)) sessions[sid].activeMs = activeTime(ts);
+  for (const [sid, ts] of Object.entries(times)) {
+    sessions[sid].activeMs = activeTime(ts);
+    allocateActive(ts, days, 'sessions');
+  }
 
   return { days, sessions };
 }
@@ -233,7 +253,19 @@ export function emptyDay(date, source) {
     date, source, prompts: 0, messages: 0, sessions: 0, toolCalls: 0,
     tokens: 0, cacheRead: 0, cacheWrite: 0, tokensByModel: {}, tools: {},
     hours: new Array(24).fill(0), projects: {}, linesAdded: 0, linesRemoved: 0,
+    activeMs: 0, interruptions: 0, words: emptyWords(),
   };
+}
+
+/** Add a session's active time to the days it happened on (each gap counts on the day it ends). */
+function allocateActive(timestamps, days, source) {
+  const ts = [...timestamps].sort((a, b) => a - b);
+  for (let i = 1; i < ts.length; i++) {
+    const gap = ts[i] - ts[i - 1];
+    if (gap > IDLE_MS) continue;
+    const day = days[dayKey(ts[i])];
+    if (day && day.source === source) day.activeMs = (day.activeMs ?? 0) + gap;
+  }
 }
 
 /** Local calendar date for a timestamp. */

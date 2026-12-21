@@ -80,7 +80,8 @@ for (let day = 0; day < 30; day++) {
     const prompts = [];
     const replies = [];
     for (let p = int(6, 22); p > 0; p--) {
-      prompts.push({ ts: t, sessionId: id, project });
+      const total = int(4, 60);
+      prompts.push({ ts: t, sessionId: id, project, words: { please: rand() < 0.3 ? 1 : 0, thanks: rand() < 0.12 ? 1 : 0, sorry: rand() < 0.02 ? 1 : 0, total } });
       for (let r = int(2, 7); r > 0; r--) {
         t += int(8, 70) * 1000;
         const tools = [];
@@ -94,7 +95,8 @@ for (let day = 0; day < 30; day++) {
       }
       t += int(1, 9) * 60000;
     }
-    sessionFiles.push({ file: `${id}.jsonl`, prompts, replies, badLines: 0,
+    const interruptions = replies.filter(() => rand() < 0.012).map((r) => ({ ts: r.ts + 1000, sessionId: id }));
+    sessionFiles.push({ file: `${id}.jsonl`, prompts, replies, interruptions, badLines: 0,
       costs: { [id]: { linesAdded: int(40, 900), linesRemoved: int(10, 300), durationMs: t - prompts[0].ts, startTime: prompts[0].ts } } });
   }
 }
@@ -104,10 +106,10 @@ const folders = [{
   sessions: sessionFiles,
   statsCache: { lastComputedDate: '2026-11-10', firstSessionDate: '2026-01-05T09:12:00.000Z', days: statsDays, dailyModelTokens, modelUsage: {}, hourCounts: {}, longestSession: null, totalSessions: 0, totalMessages: 0 },
   history,
-  claudeJson: { file: 'demo', firstStartTime: '2026-01-05T09:12:00.000Z', numStartups: 214, projects: Object.fromEntries(Object.keys(PROJECTS).map((p) => [p, {}])) },
+  claudeJson: { file: 'demo', firstStartTime: '2025-03-14T09:12:00.000Z', numStartups: 214, projects: Object.fromEntries(Object.keys(PROJECTS).map((p) => [p, {}])) },
 }];
 
-const stats = computeStats(mergeSources(folders), { since: '2026-01-01', until: '2026-12-31' });
+const stats = computeStats(mergeSources(folders), { since: '2026-01-01', until: '2026-12-31', today: '2026-12-20' });
 fs.mkdirSync(path.dirname(OUT_HTML), { recursive: true });
 fs.writeFileSync(OUT_HTML, buildReport(stats, { now: new Date(2026, 11, 20) }));
 console.log(`Demo report: ${path.relative(ROOT, OUT_HTML)}  (${stats.personality.emoji} ${stats.personality.name}, ${stats.daysActive} days)`);
@@ -124,10 +126,13 @@ if (process.argv.includes('--shots')) {
     ['card.png', '#card&style=zine', '1080,1350'],
     ...['zine', 'parchment', 'ember', 'telemetry'].map((st) => [`card-${st}.png`, `#card&style=${st}`, '1080,1350']),
     ['slide-intro.png', '#shot=0&style=zine', '1440,900'],
-    ['slide-numbers.png', '#shot=2&style=zine', '1440,900'],
-    ['slide-rhythm.png', '#shot=3&style=zine', '1440,900'],
-    ['slide-tools.png', '#shot=5&style=zine', '1440,900'],
-    ['slide-personality.png', '#shot=8&style=zine', '1440,900'],
+    ['slide-glance.png', '#shot=2&style=zine', '1440,900'],
+    ['slide-numbers.png', '#shot=3&style=zine', '1440,900'],
+    ['slide-rhythm.png', '#shot=4&style=zine', '1440,900'],
+    ['slide-tools.png', '#shot=6&style=zine', '1440,900'],
+    ['slide-manners.png', '#shot=9&style=zine', '1440,900'],
+    ['slide-footprint.png', '#shot=10&style=zine', '1440,900'],
+    ['slide-personality.png', '#shot=11&style=zine', '1440,900'],
   ];
   for (const [file, hash, size] of shots) {
     const out = path.join(OUT_IMAGES, file);

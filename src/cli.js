@@ -25,6 +25,7 @@ Options:
   --hide-projects      show "Project A, B, C…" instead of folder names
   --out <file>         where to save the report (default: ~/.claude-code-wrapped/wrapped-<year>.html)
   --no-open            save the report without opening the browser
+  --no-words           don't count "please", "thanks" and "sorry" in your prompts
   --style <name>       style to open in: zine, parchment, ember or telemetry
                        (you can switch styles in the report too)
   --json               print the raw stats as JSON (no report)
@@ -49,6 +50,7 @@ async function main(argv) {
         json: { type: 'boolean', default: false },
         out: { type: 'string' },
         'no-open': { type: 'boolean', default: false },
+        'no-words': { type: 'boolean', default: false },
         archive: { type: 'string' }, // custom archive path (mainly for tests)
         'no-archive': { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
@@ -67,7 +69,7 @@ async function main(argv) {
   const range = resolveRange(o);
   if (range.error) return fail(range.error);
 
-  const { checked, folders } = await loadAll({ dir: o.dir });
+  const { checked, folders } = await loadAll({ dir: o.dir, words: !o['no-words'] });
   if (!folders.length) return fail(notFoundHint(checked));
 
   const archivePath = o.archive ?? defaultArchivePath();
@@ -89,7 +91,7 @@ async function main(argv) {
     return saved ? 0 : 1;
   }
 
-  const stats = computeStats(merged, { since: range.since, until: range.until, hideProjects: o['hide-projects'] });
+  const stats = computeStats(merged, { since: range.since, until: range.until, hideProjects: o['hide-projects'], words: !o['no-words'] });
   if (o.json) {
     console.log(JSON.stringify(stats, null, 2));
     return 0;

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import readline from 'node:readline';
+import { countWords } from '../words.js';
 
 /**
  * Read one session file (.jsonl) into simple, private-safe facts.
@@ -11,26 +12,30 @@ import readline from 'node:readline';
  *   - "cost-state" records (lines added / removed, running totals)
  * Everything else, including bad lines, is skipped.
  *
- * No prompt text, code or file contents are kept.
+ * No prompt text, code or file contents are kept. With { words: true },
+ * each prompt gets polite-word counts (numbers only) while it is read.
  *
  * @param {string} file
+ * @param {{ words?: boolean }} [opts]
  * @returns {Promise<SessionData>}
  *
  * @typedef {object} SessionData
  * @property {string} file
  * @property {Prompt[]} prompts           prompts the person typed
  * @property {Reply[]} replies            one entry per assistant message (deduplicated)
+ * @property {{ ts: number, sessionId: string|null }[]} interruptions  times the person stopped Claude mid-reply
  * @property {Record<string, CostState>} costs  latest cost-state per sessionId
  * @property {number} badLines
  *
- * @typedef {{ ts: number, sessionId: string|null, project: string|null }} Prompt
+ * @typedef {{ ts: number, sessionId: string|null, project: string|null, words?: import('../words.js').WordCounts }} Prompt
  * @typedef {{ ts: number, sessionId: string|null, project: string|null, model: string|null,
  *             usage: Usage, tools: string[], sidechain: boolean }} Reply
  * @typedef {{ input: number, output: number, cacheRead: number, cacheWrite: number }} Usage
  * @typedef {{ linesAdded: number, linesRemoved: number, durationMs: number, startTime: number|null }} CostState
  */
-export async function readSessionFile(file) {
+export async function readSessionFile(file, { words = false } = {}) {
   const prompts = [];
+  const interruptions = [];
   const replies = new Map(); // message.id -> Reply
   const costs = {};
   let badLines = 0;
@@ -51,9 +56,15 @@ export async function readSessionFile(file) {
     if (!rec || typeof rec !== 'object') continue;
 
     if (rec.type === 'user') {
-      if (isTypedPrompt(rec)) {
+      if (isInterruption(rec)) {
         const ts = toMs(rec.timestamp);
-        if (ts != null) prompts.push({ ts, sessionId: rec.sessionId ?? null, project: rec.cwd ?? null });
+        if (ts != null) interruptions.push({ ts, sessionId: rec.sessionId ?? null });
+      } else if (isTypedPrompt(rec)) {
+        const ts = toMs(rec.timestamp);
+        if (ts == null) continue;
+        const p = { ts, sessionId: rec.sessionId ?? null, project: rec.cwd ?? null };
+        if (words) p.words = countWords(promptText(rec));
+        prompts.push(p);
       }
     } else if (rec.type === 'assistant') {
       const msg = rec.message;
@@ -98,7 +109,19 @@ export async function readSessionFile(file) {
     }
   }
 
-  return { file, prompts, replies: [...replies.values()], costs, badLines };
+  return { file, prompts, replies: [...replies.values()], interruptions, costs, badLines };
+}
+
+/** Claude Code's note that the person stopped a reply ("[Request interrupted by user]"). */
+export function isInterruption(rec) {
+  return /^\[Request interrupted by user/.test(promptText(rec).trim());
+}
+
+function promptText(rec) {
+  const c = rec.message?.content;
+  if (typeof c === 'string') return c;
+  if (Array.isArray(c)) return c.filter((b) => b && b.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('\n');
+  return '';
 }
 
 /** A "user" record that is something the person typed (not a tool result or system note). */
