@@ -22,6 +22,7 @@
     --accent: #B72216; --on-accent: #FFFFFF;
     --bar: #162C5B; --on-bar: #FFFFFF; --bar-hi: #B72216;
     --accent-2: #E3A824; --on-accent-2: #1D1C16; --pos: #162C5B; --neg: #B72216;
+    --water: rgba(22, 44, 91, .11); --glass: rgba(255, 253, 248, .85);
     --radius: 4px; --btn-radius: 4px; --hw: 800;
     --f-display: "Bricolage Grotesque", var(--sans-fallback);
     --f-body: "Bricolage Grotesque", var(--sans-fallback);
@@ -38,6 +39,7 @@
     --accent: #B04E2A; --on-accent: #FFFFFF;
     --bar: #3A3833; --on-bar: #FAF9F5; --bar-hi: #B04E2A;
     --accent-2: #7C8B4A; --on-accent-2: #FFFFFF; --pos: #556B2F; --neg: #B04E2A;
+    --water: rgba(70, 110, 140, .12); --glass: rgba(255, 255, 255, .8);
     --radius: 14px; --btn-radius: 999px; --hw: 600;
     --f-display: "Newsreader", var(--serif-fallback);
     --f-body: "Lato", var(--sans-fallback);
@@ -54,6 +56,7 @@
     --accent: #E58A62; --on-accent: #1A100B;
     --bar: #6F6A60; --on-bar: #F6F2EA; --bar-hi: #E58A62;
     --accent-2: #B8C27C; --on-accent-2: #161513; --pos: #B8C27C; --neg: #E58A62;
+    --water: rgba(120, 170, 210, .13); --glass: rgba(255, 255, 255, .12);
     --radius: 14px; --btn-radius: 999px; --hw: 600;
     --f-display: "Newsreader", var(--serif-fallback);
     --f-body: "Lato", var(--sans-fallback);
@@ -70,6 +73,7 @@
     --accent: #F59E0B; --on-accent: #0B0E14;
     --bar: #22D3EE; --on-bar: #0B0E14; --bar-hi: #F59E0B;
     --accent-2: #22D3EE; --on-accent-2: #0B0E14; --pos: #22D3EE; --neg: #F59E0B;
+    --water: rgba(34, 211, 238, .12); --glass: rgba(34, 211, 238, .1);
     --radius: 0px; --btn-radius: 0px; --hw: 700;
     --f-display: "Space Grotesk", var(--sans-fallback);
     --f-body: "Space Grotesk", var(--sans-fallback);
@@ -260,7 +264,41 @@
   .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
   .reveal.in { opacity: 1; transform: none; }
   .reveal.d1 { transition-delay: .12s; } .reveal.d2 { transition-delay: .24s; } .reveal.d3 { transition-delay: .36s; }
+
+  /* Scroll effects: rolling numbers, rising water, a chai shower. */
+  .count { font-variant-numeric: tabular-nums; }
+  .slide > .inner { position: relative; z-index: 1; }
+  .water { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--water); pointer-events: none; z-index: 0;
+    transition: height 2.4s cubic-bezier(.2, .7, .2, 1) .3s; }
+  .water.up { height: calc(var(--level) * 100%); }
+  .water svg { position: absolute; left: 0; bottom: calc(100% - 1px); width: 200%; height: 16px; fill: var(--water); animation: wave 7s linear infinite; }
+  @keyframes wave { to { transform: translateX(-50%); } }
+  .chai-rain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+  .chai-rain .cup { position: absolute; top: -64px; left: var(--x); width: var(--s); color: var(--head); opacity: 0;
+    animation: chai-fall var(--d) cubic-bezier(.45, .05, .7, .55) var(--delay) forwards; }
+  .chai-rain svg { display: block; width: 100%; height: auto; }
+  @keyframes chai-fall {
+    0% { opacity: 0; transform: translateY(0) rotate(var(--r0)); }
+    8% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(calc(100svh + 80px)) rotate(var(--r1)); }
+  }
+  .big-chai { position: absolute; right: 4vw; top: 50%; width: min(42vw, 440px); color: var(--head); opacity: 0; pointer-events: none; z-index: 0;
+    transform: translate(60%, -50%) rotate(14deg); transition: transform 1.3s cubic-bezier(.2, .8, .2, 1), opacity 1.3s ease; }
+  .big-chai.in { opacity: .14; transform: translate(0, -50%) rotate(-4deg); }
+  html[data-style="ember"] .big-chai.in, html[data-style="telemetry"] .big-chai.in { opacity: .2; }
+  .big-chai svg { display: block; width: 100%; height: auto; }
+  .big-chai .steam path { animation: steam 3.2s ease-in-out infinite; opacity: .7; }
+  .big-chai .steam path:nth-child(2) { animation-delay: .6s; } .big-chai .steam path:nth-child(3) { animation-delay: 1.2s; }
+  @keyframes steam { 0%, 100% { transform: translateY(0); opacity: .2; } 50% { transform: translateY(-6px); opacity: .8; } }
+  html.shot .big-chai, html.shot .big-chai .steam path { transition: none; animation: none; }
+  html.shot .water { transition: none; }
+  html.shot .water svg { animation: none; }
+
   @media (prefers-reduced-motion: reduce) {
+    .water { transition: none; }
+    .water svg { animation: none; }
+    .big-chai, .big-chai .steam path { transition: none; animation: none; }
     html { scroll-behavior: auto; }
     .reveal, .reveal.in { opacity: 1; transform: none; transition: none; }
     .col .bar, .bars .fill { transition: none; }
@@ -380,6 +418,80 @@ function h(tag, attrs, ...kids) {
 }
 const slide = (cls, ...kids) => h("section", { class: "slide " + (cls || "") }, h("div", { class: "inner" }, ...kids));
 const reveal = (el, d) => (el.classList.add("reveal"), d && el.classList.add("d" + d), el);
+
+// ---------- Scroll effects ----------
+// Each plays once, the first time its slide comes into view. With "reduce
+// motion" turned on, and in screenshots, the final state shows straight away.
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("shot");
+
+// A number that rolls up from 0. It holds the real text until it plays.
+const count = (text) => h("span", { class: "count", "data-to": text }, text);
+
+function countUp(el) {
+  const text = el.dataset.to;
+  const m = text.match(/\d[\d,]*(\.\d+)?/);
+  if (!m) return;
+  const target = parseFloat(m[0].replace(/,/g, ""));
+  const decimals = m[1] ? m[1].length - 1 : 0;
+  const commas = m[0].includes(",");
+  const before = text.slice(0, m.index), after = text.slice(m.index + m[0].length);
+  const show = (v) => before + (decimals ? v.toFixed(decimals) : commas ? Math.round(v).toLocaleString("en-US") : String(Math.round(v))) + after;
+  const ms = 1200, start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / ms);
+    el.textContent = t < 1 ? show(target * (1 - Math.pow(1 - t, 3))) : text;
+    if (t < 1) requestAnimationFrame(step);
+  };
+  el.textContent = show(0);
+  requestAnimationFrame(step);
+}
+
+// The footprint slide fills with water up to `level` (share of the screen).
+function water(level) {
+  const el = h("div", { class: "water", "aria-hidden": "true", style: `--level:${level}` });
+  el.innerHTML = '<svg viewBox="0 0 200 18" preserveAspectRatio="none"><path d="M0 9 Q12.5 2 25 9 T50 9 T75 9 T100 9 T125 9 T150 9 T175 9 T200 9 V18 H0Z"/></svg>';
+  return el;
+}
+
+// A short shower of cutting-chai glasses on the bill slide.
+const CHAI_GLASS = '<svg viewBox="0 0 32 40"><path d="M10 3c-1.2 2 1.2 3 0 5.2M16 1.5c-1.2 2 1.2 3 0 5.2M22 3c-1.2 2 1.2 3 0 5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>' +
+  '<path d="M5 12h22l-2.6 25H7.6z" fill="var(--glass)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 18.5h19l-1.85 17H8.35z" fill="#C8873A"/></svg>';
+function chaiShower(slide) {
+  const box = h("div", { class: "chai-rain", "aria-hidden": "true" });
+  for (let i = 0; i < 16; i++) {
+    const cup = h("span", { class: "cup", style: [
+      `--x:${(4 + Math.random() * 90).toFixed(1)}%`, `--s:${Math.round(24 + Math.random() * 18)}px`,
+      `--d:${(1.5 + Math.random() * 0.9).toFixed(2)}s`, `--delay:${(Math.random() * 0.9).toFixed(2)}s`,
+      `--r0:${Math.round(Math.random() * 60 - 30)}deg`, `--r1:${Math.round(Math.random() * 120 - 60)}deg`].join(";") });
+    cup.innerHTML = CHAI_GLASS;
+    box.append(cup);
+  }
+  slide.append(box);
+  setTimeout(() => box.remove(), 4000);
+}
+
+// One big, faint glass of chai behind the bill. It slides in, then stays.
+function bigChai() {
+  const el = h("div", { class: "big-chai", "aria-hidden": "true" });
+  el.innerHTML = '<svg viewBox="0 0 120 150">' +
+    '<g class="steam" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
+    '<path d="M42 30c-5 -7 5 -11 0 -19"/><path d="M60 26c-5 -7 5 -11 0 -19"/><path d="M78 30c-5 -7 5 -11 0 -19"/></g>' +
+    '<path d="M18 42h84l-9 98H27z" fill="var(--glass)" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>' +
+    '<path d="M23.5 64h73l-6.9 70H30.4z" fill="#C8873A"/>' +
+    '<path d="M30 50l3 32" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".35"/></svg>';
+  return el;
+}
+
+function playEffects(slide) {
+  slide.querySelectorAll(".big-chai").forEach((c) => c.classList.add("in"));
+  if (calm()) {
+    slide.querySelectorAll(".water").forEach((w) => w.classList.add("up"));
+    return;
+  }
+  slide.querySelectorAll(".count").forEach(countUp);
+  slide.querySelectorAll(".water").forEach((w) => w.classList.add("up"));
+  if (slide.classList.contains("fx-chai")) chaiShower(slide);
+}
 
 function barList(items, big) {
   return h("ol", { class: "bars" + (big ? " big" : "") },
@@ -503,7 +615,7 @@ function render() {
   const n = V.numbers;
   out.push(slide("",
     reveal(h("p", { class: "kicker" }, "The big number")),
-    reveal(h("p", { class: "hero", title: n.tokensFull + " tokens" }, n.tokens, h("small", null, "tokens")), 1),
+    reveal(h("p", { class: "hero", title: n.tokensFull + " tokens" }, count(n.tokens), h("small", null, "tokens")), 1),
     reveal(h("p", { class: "lede" }, "That's how much text you and Claude sent each other",
       n.books ? [", or ", h("strong", null, n.books)] : "",
       n.cacheRead ? [". Claude also re-read ", h("strong", null, n.cacheRead), " tokens of context along the way."] : "."), 2),
@@ -613,7 +725,7 @@ function render() {
     const hb = V.habits;
     const kids = [reveal(h("p", { class: "kicker" }, "Your habits"))];
     if (hb.absolutelyRight) {
-      kids.push(reveal(h("h1", null, "Claude said ", h("span", { class: "accent" }, "\u201cYou're absolutely right\u201d"), " " + hb.absolutelyRight + (hb.absolutelyRight === "1" ? " time." : " times.")), 1));
+      kids.push(reveal(h("h1", null, "Claude said ", h("span", { class: "accent" }, "\u201cYou're absolutely right\u201d"), " ", count(hb.absolutelyRight), hb.absolutelyRight === "1" ? " time." : " times."), 1));
       if (hb.rightQuip) kids.push(reveal(h("p", { class: "lede" }, hb.rightQuip), 2));
     } else {
       kids.push(reveal(h("h1", null, "The way you talk to Claude."), 1));
@@ -629,10 +741,10 @@ function render() {
   // Footprint
   if (V.footprint) {
     const fp = V.footprint;
-    out.push(slide("",
+    const fpSlide = slide("fx-water",
       reveal(h("p", { class: "kicker" }, "Your footprint (roughly)")),
-      reveal(h("h2", null, "Somewhere between ", h("span", { class: "accent" }, fp.water[0]), " and ", h("span", { class: "accent" }, fp.water[1]), " of water."), 1),
-      reveal(h("p", { class: "lede" }, "And between ", h("strong", null, fp.co2[0]), " and ", h("strong", null, fp.co2[1]), " of CO₂e for Claude's ",
+      reveal(h("h2", null, "Somewhere between ", h("span", { class: "accent" }, count(fp.water[0])), " and ", h("span", { class: "accent" }, count(fp.water[1])), " of water."), 1),
+      reveal(h("p", { class: "lede" }, "And between ", h("strong", null, count(fp.co2[0])), " and ", h("strong", null, count(fp.co2[1])), " of CO₂e for Claude's ",
         fp.replies, " replies. Nobody knows the exact number, not even us."), 2),
       reveal(h("div", { class: "tiles" },
         fp.cups ? h("div", { class: "tile" }, h("div", { class: "label" }, "At most"), h("div", { class: "value" }, fp.cups), h("div", { class: "sub" }, "cups of tea")) : null,
@@ -640,15 +752,17 @@ function render() {
       reveal(h("details", null, h("summary", null, "How we got this"),
         h("p", null, "There is no official per-reply figure for Claude, and published figures for AI models differ by more than 100×. ",
           "So each reply is counted as one AI response, at the lowest and the highest published per-response figures we found:"),
-        h("ul", null, fp.sources.map((src) => h("li", null, h("a", { href: src.url, target: "_blank", rel: "noopener" }, src.label))))), 3)));
+        h("ul", null, fp.sources.map((src) => h("li", null, h("a", { href: src.url, target: "_blank", rel: "noopener" }, src.label))))), 3));
+    fpSlide.prepend(water(fp.level));
+    out.push(fpSlide);
   }
 
   // The bill
   if (V.bill) {
     const b = V.bill;
-    out.push(slide("",
+    out.push(slide("fx-chai",
       reveal(h("p", { class: "kicker" }, "Your bill (if you'd paid per token)")),
-      reveal(h("p", { class: "hero" }, b.usd), 1),
+      reveal(h("p", { class: "hero" }, count(b.usd)), 1),
       reveal(h("p", { class: "lede" }, "That's what ", b.allDays ? "your year" : ["the ", h("strong", null, b.days + " days"), " with full detail"],
         " would have cost at Claude API list prices",
         b.chai ? [", or about ", h("strong", null, b.chai + " cups of chai")] : "", ". Good thing it's not a bill."), 2),
@@ -663,6 +777,7 @@ function render() {
           "So " + b.usd + " is about " + b.rupees + ", or " + b.chai + " cups of chai",
           b.chaiTime ? ". At two cups a day, that's " + b.chaiTime + " of chai breaks, and you spent them all on tokens." : ".",
           " The chaiwala would like a word.") : null), 3)));
+    out[out.length - 1].prepend(bigChai());
   }
 
   // Personality
@@ -972,11 +1087,22 @@ function animate() {
     // Bar length is exactly proportional; 5rem is kept free for the value at the tip.
     root.querySelectorAll(".fill[data-w]").forEach((b) => (b.style.width = `calc((100% - 5rem) * ${b.dataset.w})`));
   };
+  const fxSlides = [...document.querySelectorAll(".slide")].filter((s) => s.querySelector(".count, .water") || s.classList.contains("fx-chai"));
   if (!("IntersectionObserver" in window)) {
     document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
     grow(document);
+    document.querySelectorAll(".water").forEach((w) => w.classList.add("up"));
+    document.querySelectorAll(".big-chai").forEach((c) => c.classList.add("in"));
     return;
   }
+  const fx = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      playEffects(e.target);
+      fx.unobserve(e.target);
+    }
+  }, { threshold: 0.35 });
+  fxSlides.forEach((s) => fx.observe(s));
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
@@ -1006,6 +1132,8 @@ if (params.has("card") && V && !V.empty && V.card) {
     document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
     document.querySelectorAll(".bar[data-h]").forEach((b) => (b.style.height = b.dataset.h + "%"));
     document.querySelectorAll(".fill[data-w]").forEach((b) => (b.style.width = `calc((100% - 5rem) * ${b.dataset.w})`));
+    document.querySelectorAll(".water").forEach((w) => w.classList.add("up"));
+    document.querySelectorAll(".big-chai").forEach((c) => c.classList.add("in"));
     // Show only the chosen slide, so it sits at the top of the page.
     document.querySelectorAll(".slide").forEach((el, i) => { if (i !== Number(shot[1])) el.style.display = "none"; });
   } else {

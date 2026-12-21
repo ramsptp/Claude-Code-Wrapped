@@ -302,6 +302,8 @@ function footprint(replies) {
     co2: [kg(f.co2[0]), kg(f.co2[1])],
     cups: cups >= 1 ? fmt(cups) : null,
     km: km >= 1 ? fmt(km) : null,
+    // How high the water rises on the slide (share of the screen): more water, higher, but never over 60%.
+    level: Math.round(Math.min(0.6, 0.18 + Math.log10(f.water[1] + 1) * 0.12) * 100) / 100,
     sources: Object.values(FOOTPRINT_SOURCES).map(({ label, url }) => ({ label, url })),
   };
 }
