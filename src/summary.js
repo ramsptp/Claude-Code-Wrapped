@@ -29,6 +29,8 @@ export function formatSummary(s, { color = false } = {}) {
   if (s.firstEver) row('First day ever', longDate(s.firstEver));
   if (s.projectsEver) row('Projects ever', fmt(s.projectsEver));
   if (s.words) row('Said please', `${fmt(s.words.please)} times`);
+  if (s.words?.absolutelyRight) row('Absolutely right', `${fmt(s.words.absolutelyRight)} time${s.words.absolutelyRight === 1 ? '' : 's'}`);
+  if (s.apiCost?.usd >= 1) row('At API prices', `$${fmt(Math.round(s.apiCost.usd))} (${fmt(s.apiCost.days)} days with full detail)`);
 
   const list = (heading, items, value) => {
     if (!items.length) return;

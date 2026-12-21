@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import readline from 'node:readline';
-import { countWords } from '../words.js';
+import { countWords, countClaude } from '../words.js';
+import { programsIn } from '../commands.js';
 
 /**
  * Read one session file (.jsonl) into simple, private-safe facts.
@@ -13,7 +14,9 @@ import { countWords } from '../words.js';
  * Everything else, including bad lines, is skipped.
  *
  * No prompt text, code or file contents are kept. With { words: true },
- * each prompt gets polite-word counts (numbers only) while it is read.
+ * each prompt gets word counts, and each reply counts the words Claude wrote
+ * (numbers only). Bash tool calls keep only well-known program names
+ * ("git", "npm test"), never the rest of the command.
  *
  * @param {string} file
  * @param {{ words?: boolean }} [opts]
@@ -29,7 +32,8 @@ import { countWords } from '../words.js';
  *
  * @typedef {{ ts: number, sessionId: string|null, project: string|null, words?: import('../words.js').WordCounts }} Prompt
  * @typedef {{ ts: number, sessionId: string|null, project: string|null, model: string|null,
- *             usage: Usage, tools: string[], sidechain: boolean }} Reply
+ *             usage: Usage, tools: string[], programs: string[], sidechain: boolean,
+ *             words?: { claudeWords: number, absolutelyRight: number } }} Reply
  * @typedef {{ input: number, output: number, cacheRead: number, cacheWrite: number }} Usage
  * @typedef {{ linesAdded: number, linesRemoved: number, durationMs: number, startTime: number|null }} CostState
  */
@@ -82,14 +86,23 @@ export async function readSessionFile(file, { words = false } = {}) {
           model: typeof msg.model === 'string' ? msg.model : null,
           usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
           tools: [],
+          programs: [],
           sidechain: rec.isSidechain === true,
         };
+        if (words) r.words = { claudeWords: 0, absolutelyRight: 0 };
         replies.set(id, r);
       }
       mergeUsage(r.usage, msg.usage);
       if (Array.isArray(msg.content)) {
         for (const block of msg.content) {
-          if (block && block.type === 'tool_use' && typeof block.name === 'string') r.tools.push(block.name);
+          if (block && block.type === 'tool_use' && typeof block.name === 'string') {
+            r.tools.push(block.name);
+            if (block.name === 'Bash') r.programs.push(...programsIn(block.input?.command));
+          } else if (words && block && block.type === 'text' && typeof block.text === 'string') {
+            const c = countClaude(block.text);
+            r.words.claudeWords += c.claudeWords;
+            r.words.absolutelyRight = Math.max(r.words.absolutelyRight, c.absolutelyRight);
+          }
         }
       }
     } else if (rec.type === 'cost-state') {

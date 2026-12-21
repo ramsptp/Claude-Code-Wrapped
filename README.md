@@ -28,15 +28,18 @@ A scrolling report that opens in your browser, slide by slide:
 |---|---|
 | ![Your year at a glance: hours spent, days, sessions and projects](docs/images/slide-glance.png) | ![The big number: tokens, with sessions, prompts and days active](docs/images/slide-numbers.png) |
 | ![Your rhythm: favorite hour and an hour-by-hour chart](docs/images/slide-rhythm.png) | ![Your manners: how often you said please, thanks and sorry](docs/images/slide-manners.png) |
+| ![Your habits: how often Claude said you were absolutely right, and how often you said go on](docs/images/slide-habits.png) | ![Your bill: what your tokens would have cost at Claude API prices](docs/images/slide-bill.png) |
 | ![Your footprint: a rough water and carbon range](docs/images/slide-footprint.png) | ![Your Claude Code personality](docs/images/slide-personality.png) |
 
 - **Your year at a glance:** hours spent with Claude Code, days, sessions and projects, in context ("more than half of all days")
 - **Big numbers:** tokens, sessions, prompts, days active, and tokens in copies of *War and Peace*
-- **Your rhythm:** favorite hour of the day, weekdays vs weekends
+- **Your rhythm:** favorite hour of the day, weekdays vs weekends, holidays you spent with Claude, and a box to check your birthday
 - **Longest streak**, busiest month and biggest day
-- **Top tools, projects and models**
+- **Top tools, projects and models**, plus the commands Claude ran most ("npm test", "git status")
 - **Deep work:** your longest session (active time) and lines changed
 - **Your manners:** how often you said please, thanks and sorry, and how often you stopped Claude mid-reply
+- **Your habits:** how often Claude said "You're absolutely right", how often you just said "go on", typed in ALL CAPS, swore, or said it still doesn't work, and how many words Claude wrote for each of yours
+- **Your bill:** what your tokens would have cost at Claude API list prices (most people pay a subscription, so it's a "what if")
 - **Your footprint, roughly:** a water and carbon range based on published AI estimates, with the sources linked
 - **Your personality:** The Bash Goblin, The Refactorer, The Night Shift, The Explorer and more, each with its own badge
 - **A share card** (1080×1350, fits Instagram, X and LinkedIn) with a download button, your name and photo if you want them, and a checkbox to hide the "Get yours" line at the bottom
@@ -69,7 +72,7 @@ npx wrappedclaudecode --hide-projects    # "Project A, B, C…" instead of folde
 | `--dir <path>` | Claude Code data folder to read (found automatically otherwise) |
 | `--out <file>` | Where to save the report (default: `~/.claude-code-wrapped/wrapped-<year>.html`) |
 | `--no-open` | Save the report without opening the browser |
-| `--no-words` | Don't count "please", "thanks" and "sorry" in your prompts |
+| `--no-words` | Don't count words in your prompts or Claude's replies (turns off the manners and habits slides) |
 | `--style <name>` | Style to open in: `zine`, `parchment`, `ember` or `telemetry` |
 | `--json` | Print the raw stats as JSON |
 | `--no-archive` | Don't read or update the archive (see below) |
@@ -101,10 +104,12 @@ The report always tells you how many days it's based on.
 - Everything runs on your computer. Nothing is sent anywhere.
 - The report page has a strict Content-Security-Policy: it can't load or send anything over the network.
 - It reads counts and timestamps. Your prompts, code and file contents are never saved or shown.
-- For the manners slide it counts "please", "thanks" and "sorry" in your prompts as it reads them, and keeps only the numbers. `--no-words` turns this off.
+- For the manners and habits slides it counts a few words and phrases ("please", "go on", swear words, "You're absolutely right") and how many words you and Claude wrote, as it reads them, and keeps only the numbers. `--no-words` turns this off.
+- For Claude's favorite commands it keeps only well-known program names from the commands Claude ran ("git", "npm test"). Anything else in a command, like your own scripts, folders or arguments, is dropped.
+- The birthday box on the rhythm slide is checked inside the page. The date is never saved or sent.
 - From `~/.claude.json` it reads only the stats fields, never your account details.
 - The share card never shows project names. Use `--hide-projects` to hide them in the report too.
-- The archive holds daily counts (including those word counts), model names and project folder paths, nothing else.
+- The archive holds daily counts (including those word counts, program names and the API price estimate), model names and project folder paths, nothing else.
 - Claude Code's own files are never modified.
 
 ## Troubleshooting

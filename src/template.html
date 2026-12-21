@@ -227,6 +227,14 @@
   .link-btn:hover { color: var(--accent); }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .who .note { margin-top: 0; }
+  .bday { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-top: 1.5rem; font-size: .9rem; color: var(--ink-2); }
+  .bday input { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: min(var(--radius), 10px); padding: .45rem .7rem; color-scheme: light dark; }
+  html[data-style="zine"] .bday input { border: 2px solid var(--head); background: #FFFDF8; color-scheme: light; }
+  .bday output { flex-basis: 100%; color: var(--ink); font-weight: 600; }
+  .holidays { margin-top: 1rem; }
+  .cmds { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1.25rem; }
+  .cmds code { font-size: 1rem; }
+  .cmds span { color: var(--ink-3); font-size: .9rem; }
   .who label.check { display: flex; align-items: center; gap: .6rem; font-size: .9rem; color: var(--ink-2); cursor: pointer; }
   .who label.check input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
 
@@ -412,6 +420,22 @@ function hoursChart(r) {
   return h("div", { class: "hours" }, plot, axis, table);
 }
 
+// "Did you spend your birthday with Claude?" Checked right here: the date never leaves the page.
+function birthday() {
+  const input = h("input", { type: "date", "aria-label": "Your birthday" });
+  const result = h("output", { "aria-live": "polite" });
+  input.addEventListener("change", () => {
+    const md = input.value.slice(5);
+    if (!/^\d\d-\d\d$/.test(md)) { result.textContent = ""; return; }
+    const hits = Object.entries(V.activity).filter(([d, n]) => d.slice(5) === md && n > 0);
+    const n = hits.reduce((a, [, m]) => a + m, 0);
+    result.textContent = hits.length
+      ? `You spent your birthday with Claude: ${n} message${n === 1 ? "" : "s"}. Happy birthday from both of you.`
+      : "You took your birthday off. Good.";
+  });
+  return h("div", { class: "bday" }, h("span", null, "When's your birthday?"), input, result);
+}
+
 function render() {
   const app = document.getElementById("app");
   if (!V || V.empty) {
@@ -481,6 +505,12 @@ function render() {
       reveal(h("p", { class: "hero" }, r.favorite), 1),
       reveal(h("p", { class: "lede" }, "Your favorite hour. That makes you ", h("strong", null, `${/^[AEIOU]/.test(r.label) ? "an" : "a"} ${r.label}`), ".",
         V.lateNights ? [" You were still at it after midnight on ", h("strong", null, V.lateNights === 1 ? "1 night" : V.lateNights + " nights"), "."] : ""), 2));
+    if (V.holidays.length) {
+      left.append(reveal(h("p", { class: "lede holidays" }, "You spent ",
+        V.holidays.flatMap((x, i) => [i ? (i === V.holidays.length - 1 ? " and " : ", ") : "", h("strong", null, x.name)]),
+        " with Claude.", V.holidays.some((x) => x.name === "Christmas Day") ? " Merry Christmas, both of you." : ""), 3));
+    }
+    left.append(reveal(birthday(), 3));
     const right = h("div", null, reveal(hoursChart(r), 2));
     if (r.weekend) {
       right.append(reveal(h("div", null,
@@ -510,6 +540,10 @@ function render() {
       reveal(h("p", { class: "kicker" }, "Claude's favorite tools")),
       reveal(h("h2", null, "What Claude reached for most"), 1),
       reveal(barList(V.tools, true), 2),
+      V.programs ? reveal(h("div", null,
+        h("p", { class: "lede" }, "Its favorite commands: ", h("strong", null, V.programs.items[0].name),
+          V.programs.quip ? ". " + V.programs.quip : "."),
+        h("div", { class: "cmds" }, V.programs.items.map((x) => h("div", null, h("code", null, x.name), " ", h("span", null, "×" + x.value))))), 3) : null,
       V.detailedOnly ? reveal(h("p", { class: "note" }, "Tool counts come from the days with full detail."), 3) : null));
   }
 
@@ -560,6 +594,24 @@ function render() {
     out.push(slide("", ...kids));
   }
 
+  // Habits
+  if (V.habits) {
+    const hb = V.habits;
+    const kids = [reveal(h("p", { class: "kicker" }, "Your habits"))];
+    if (hb.absolutelyRight) {
+      kids.push(reveal(h("h1", null, "Claude said ", h("span", { class: "accent" }, "\u201cYou're absolutely right\u201d"), " " + hb.absolutelyRight + (hb.absolutelyRight === "1" ? " time." : " times.")), 1));
+      if (hb.rightQuip) kids.push(reveal(h("p", { class: "lede" }, hb.rightQuip), 2));
+    } else {
+      kids.push(reveal(h("h1", null, "The way you talk to Claude."), 1));
+    }
+    if (hb.ratio) kids.push(reveal(h("p", { class: "lede" }, "For every word you typed, Claude wrote ", h("strong", null, hb.ratio), " back. ",
+      hb.clean ? "And you never once yelled or swore at it." : ""), 2));
+    if (hb.items.length) kids.push(reveal(h("div", { class: "tiles" }, hb.items.map((x) =>
+      h("div", { class: "tile" }, h("div", { class: "label" }, x.label), h("div", { class: "value" }, x.value), h("div", { class: "sub" }, x.sub)))), 3));
+    kids.push(reveal(h("p", { class: "note" }, "Counted on your computer, numbers only. Turn it off with ", h("code", null, "--no-words"), "."), 3));
+    out.push(slide("", ...kids));
+  }
+
   // Footprint
   if (V.footprint) {
     const fp = V.footprint;
@@ -575,6 +627,22 @@ function render() {
         h("p", null, "There is no official per-reply figure for Claude, and published figures for AI models differ by more than 100×. ",
           "So each reply is counted as one AI response, at the lowest and the highest published per-response figures we found:"),
         h("ul", null, fp.sources.map((src) => h("li", null, h("a", { href: src.url, target: "_blank", rel: "noopener" }, src.label))))), 3)));
+  }
+
+  // The bill
+  if (V.bill) {
+    const b = V.bill;
+    out.push(slide("",
+      reveal(h("p", { class: "kicker" }, "Your bill (if you'd paid per token)")),
+      reveal(h("p", { class: "hero" }, b.usd), 1),
+      reveal(h("p", { class: "lede" }, "That's what ", b.allDays ? "your year" : ["the ", h("strong", null, b.days + " days"), " with full detail"],
+        " would have cost at Claude API list prices",
+        b.lattes ? [", or about ", h("strong", null, b.lattes + " lattes")] : "", ". Good thing it's not a bill."), 2),
+      reveal(h("details", null, h("summary", null, "How we got this"),
+        h("p", null, "Every reply's input, output and cached tokens, priced per model from ",
+          h("a", { href: b.url, target: "_blank", rel: "noopener" }, "Anthropic's pricing page"), " as of " + b.checked + ". ",
+          "Cache writes use the 5-minute rate, and models without a listed price are left out, so the real figure could be higher. ",
+          "If you're on a subscription, you paid your plan price, not this.")), 3)));
   }
 
   // Personality

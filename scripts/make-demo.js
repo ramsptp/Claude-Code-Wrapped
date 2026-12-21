@@ -28,6 +28,21 @@ const rand = () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 const int = (a, b) => a + Math.floor(rand() * (b - a + 1));
+// A second stream for the habits fields, so adding them didn't change the other demo numbers.
+let seed2 = 1225;
+const rand2 = () => {
+  seed2 |= 0; seed2 = (seed2 + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed2 ^ (seed2 >>> 15), 1 | seed2);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const PROGRAMS = { 'npm test': 30, 'git status': 22, 'git diff': 14, node: 10, ls: 8, 'git commit': 6, 'npm run': 5 };
+const pick2 = (weights) => {
+  const total = Object.values(weights).reduce((a, b) => a + b, 0);
+  let r = rand2() * total;
+  for (const [k, w] of Object.entries(weights)) if ((r -= w) <= 0) return k;
+  return Object.keys(weights)[0];
+};
 const pick = (weights) => {
   const total = Object.values(weights).reduce((a, b) => a + b, 0);
   let r = rand() * total;
@@ -81,7 +96,8 @@ for (let day = 0; day < 30; day++) {
     const replies = [];
     for (let p = int(6, 22); p > 0; p--) {
       const total = int(4, 60);
-      prompts.push({ ts: t, sessionId: id, project, words: { please: rand() < 0.3 ? 1 : 0, thanks: rand() < 0.12 ? 1 : 0, sorry: rand() < 0.02 ? 1 : 0, total } });
+      prompts.push({ ts: t, sessionId: id, project, words: { please: rand() < 0.3 ? 1 : 0, thanks: rand() < 0.12 ? 1 : 0, sorry: rand() < 0.02 ? 1 : 0, total,
+        goOn: rand2() < 0.14 ? 1 : 0, stillBroken: rand2() < 0.05 ? 1 : 0, yells: rand2() < 0.01 ? 1 : 0, swears: rand2() < 0.02 ? 1 : 0 } });
       for (let r = int(2, 7); r > 0; r--) {
         t += int(8, 70) * 1000;
         const tools = [];
@@ -91,6 +107,8 @@ for (let day = 0; day < 30; day++) {
           model: rand() < 0.82 ? 'claude-opus-5-5' : 'claude-sonnet-5-5',
           usage: { input: int(2, 60), output: int(150, 2400), cacheRead: int(20000, 140000), cacheWrite: int(0, 9000) },
           tools,
+          programs: tools.filter((x) => x === 'Bash').map(() => pick2(PROGRAMS)),
+          words: { claudeWords: Math.round(rand2() * 160) + 20, absolutelyRight: rand2() < 0.022 ? 1 : 0 },
         });
       }
       t += int(1, 9) * 60000;
@@ -131,8 +149,10 @@ if (process.argv.includes('--shots')) {
     ['slide-rhythm.png', '#shot=4&style=zine', '1440,900'],
     ['slide-tools.png', '#shot=6&style=zine', '1440,900'],
     ['slide-manners.png', '#shot=9&style=zine', '1440,900'],
-    ['slide-footprint.png', '#shot=10&style=zine', '1440,900'],
-    ['slide-personality.png', '#shot=11&style=zine', '1440,900'],
+    ['slide-habits.png', '#shot=10&style=zine', '1440,900'],
+    ['slide-footprint.png', '#shot=11&style=zine', '1440,900'],
+    ['slide-bill.png', '#shot=12&style=zine', '1440,900'],
+    ['slide-personality.png', '#shot=13&style=zine', '1440,900'],
   ];
   for (const [file, hash, size] of shots) {
     const out = path.join(OUT_IMAGES, file);

@@ -22,6 +22,11 @@ export function computeStats(merged, { since = '0000-00-00', until = '9999-99-99
   let lateNights = 0;
   const hours = new Array(24).fill(0);
   const tools = {};
+  const programs = {};
+  let apiCost = 0;
+  let pricedDays = 0;
+  const holidays = [];
+  const activity = {};
   const projects = {};
   const models = {};
   const months = {};
@@ -51,6 +56,11 @@ export function computeStats(merged, { since = '0000-00-00', until = '9999-99-99
       if (shown) tools[shown] = (tools[shown] ?? 0) + n;
     }
     for (const [p, n] of Object.entries(d.projects)) projects[p] = (projects[p] ?? 0) + n;
+    for (const [name, n] of Object.entries(d.programs ?? {})) programs[name] = (programs[name] ?? 0) + n;
+    if (d.apiCost > 0) { apiCost += d.apiCost; pricedDays++; }
+    const holiday = HOLIDAYS[d.date.slice(5)];
+    if (holiday) holidays.push({ name: holiday, date: d.date, messages: d.messages });
+    activity[d.date] = d.messages;
     for (const [m, n] of Object.entries(d.tokensByModel)) {
       const shown = displayModelName(m);
       if (shown) models[shown] = (models[shown] ?? 0) + n;
@@ -134,6 +144,10 @@ export function computeStats(merged, { since = '0000-00-00', until = '9999-99-99
     topTools: topN(tools, top).map(([name, count]) => ({ name, count })),
     topProjects: projectRank.slice(0, top).map(([p, messages]) => ({ name: projectName.get(p), messages })),
     topModels: topN(models, top).map(([name, tokens]) => ({ name, tokens })),
+    topPrograms: topN(programs, top).map(([name, count]) => ({ name, count })),
+    apiCost: apiCost > 0 ? { usd: apiCost, days: pricedDays } : null,
+    holidays,
+    activity,
     firstEver: merged.meta.firstStartTime ? dayKey(Date.parse(merged.meta.firstStartTime)) : activeDates[0] ?? null,
     projectsEver: merged.meta.projectsEver.length,
     numStartups: merged.meta.numStartups,
@@ -141,6 +155,16 @@ export function computeStats(merged, { since = '0000-00-00', until = '9999-99-99
   stats.personality = pickPersonality(stats);
   return stats;
 }
+
+// Days worth a mention when you spent them with Claude (month-day).
+const HOLIDAYS = {
+  '01-01': "New Year's Day",
+  '02-14': "Valentine's Day",
+  '10-31': 'Halloween',
+  '12-24': 'Christmas Eve',
+  '12-25': 'Christmas Day',
+  '12-31': "New Year's Eve",
+};
 
 /** Longest run of consecutive dates. Dates must be sorted YYYY-MM-DD. */
 export function longestStreak(dates) {

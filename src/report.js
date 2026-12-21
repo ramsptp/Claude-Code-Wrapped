@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { fmt, compact, duration, hour12, monthName, longDate, shortDate, titleFor, coverageNote } from './summary.js';
 import { estimateFootprint, FOOTPRINT_SOURCES, CUP_ML } from './footprint.js';
+import { PRICES_CHECKED, PRICES_URL } from './prices.js';
 
 const TEMPLATE = new URL('./template.html', import.meta.url);
 const PLACEHOLDER = '/*__VIEW__*/null';
@@ -75,7 +76,12 @@ export function buildView(s, now = new Date()) {
     lateNights: s.lateNights,
     pages: s.totals.linesAdded >= 100 ? fmt(Math.round(s.totals.linesAdded / LINES_PER_PAGE)) : null,
     manners: manners(s),
+    habits: habits(s),
     footprint: footprint(s.replies),
+    bill: bill(s),
+    programs: s.topPrograms?.length ? programs(s.topPrograms) : null,
+    holidays: (s.holidays ?? []).map((x) => ({ name: x.name, date: longDate(x.date), messages: fmt(x.messages) })),
+    activity: s.activity ?? {},
     numbers: {
       tokens: compact(s.totals.tokens),
       tokensFull: fmt(s.totals.tokens),
@@ -126,6 +132,7 @@ const WAR_AND_PEACE_TOKENS = 780_000; // about 587,000 words
 const NOVEL_WORDS = 90_000;
 const LINES_PER_PAGE = 50;
 const MOVIE_HOURS = 2;
+const LATTE_USD = 5;
 const ORDINAL = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -198,6 +205,68 @@ function manners(s) {
     typedLike: !w ? null : novels >= 1.5 ? `about ${fmt(Math.round(novels))} novels` : novels >= 0.75 ? 'about a novel' : novels >= 0.1 ? `about ${Math.round(novels * 100)}% of a novel` : null,
     interruptions: stops ? fmt(stops) : null,
     interruptQuip: stops >= 50 ? "It's fine. It's used to it." : null,
+  };
+}
+
+/** "Your habits": what you typed (and what Claude said back), as counts. */
+function habits(s) {
+  const w = s.words;
+  if (!w) return null;
+  const n = (k) => w[k] ?? 0;
+  const items = [];
+  if (n('goOn')) items.push({ label: 'Times you just said "go on"', value: fmt(n('goOn')), sub: 'or "continue", "yes", "ok", "do it"…' });
+  if (n('stillBroken')) items.push({ label: '"It still doesn\'t work"', value: fmt(n('stillBroken')), sub: n('stillBroken') >= 20 ? 'Claude believed you every time.' : 'And then it did.' });
+  if (n('yells')) items.push({ label: 'Prompts in ALL CAPS', value: fmt(n('yells')), sub: 'Claude heard you the first time.' });
+  if (n('swears')) items.push({ label: 'Swear words', value: fmt(n('swears')), sub: 'Claude forgave you. Every time.' });
+  const ratio = n('total') >= 50 && n('claudeWords') ? Math.round(n('claudeWords') / n('total')) : 0;
+  if (!n('absolutelyRight') && !items.length && ratio < 2) return null;
+  return {
+    absolutelyRight: n('absolutelyRight') ? fmt(n('absolutelyRight')) : null,
+    rightQuip: n('absolutelyRight') >= 50 ? 'You were right about some of those.'
+      : n('absolutelyRight') === 1 ? 'Once. You must have been very right.'
+      : n('absolutelyRight') ? 'It meant it most of the time.' : null,
+    items,
+    ratio: ratio >= 2 ? fmt(ratio) : null,
+    clean: !n('swears') && !n('yells'),
+  };
+}
+
+/** What the tokens would have cost at Claude API list prices. */
+function bill(s) {
+  const c = s.apiCost;
+  if (!c || c.usd < 1) return null;
+  const lattes = Math.round(c.usd / LATTE_USD);
+  return {
+    usd: '$' + (c.usd >= 100 ? fmt(Math.round(c.usd)) : c.usd.toFixed(2)),
+    days: fmt(c.days),
+    allDays: c.days >= s.daysActive,
+    lattes: lattes >= 2 ? fmt(lattes) : null,
+    checked: longDate(PRICES_CHECKED),
+    url: PRICES_URL,
+  };
+}
+
+/** Programs Claude ran with Bash, with a quip for the top one. */
+function programs(list) {
+  const quips = {
+    git: 'It takes version control very seriously.',
+    'git status': 'It just wanted to know how things were going.',
+    'git diff': 'It likes to double-check its work.',
+    'git add': 'Commitment issues? Not Claude.',
+    'npm test': 'Tested more often than most people drink water.',
+    'npm run': 'Always running something.',
+    grep: 'Always looking for something.',
+    ls: 'It liked to look around first.',
+    python: 'A Python person, apparently.',
+    node: 'Node, all the way down.',
+    cat: 'It read a lot of files out loud.',
+    echo: 'It talks to itself sometimes.',
+    sleep: 'It needed the occasional nap.',
+    head: 'It only ever read the first few lines.',
+  };
+  return {
+    items: list.slice(0, 3).map((p) => ({ name: p.name, value: fmt(p.count) })),
+    quip: quips[list[0].name] ?? null,
   };
 }
 

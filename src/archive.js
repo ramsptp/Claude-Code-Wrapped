@@ -8,7 +8,7 @@ import path from 'node:path';
  * Claude Code deletes session files after about 30 days. Every run saves the
  * detailed days and session summaries here, so they survive that cleanup.
  * It holds counts, times, model names and project folder paths only
- * (including how often "please", "thanks" and "sorry" were typed):
+ * (including word counts, program names like "git" and the API price estimate):
  * no prompt text, code or file contents.
  *
  * Claude Code's own files are never written to.
