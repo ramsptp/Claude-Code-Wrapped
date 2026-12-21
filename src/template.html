@@ -283,22 +283,12 @@
     85% { opacity: 1; }
     100% { opacity: 0; transform: translateY(calc(100svh + 80px)) rotate(var(--r1)); }
   }
-  .big-chai { position: absolute; right: 4vw; top: 50%; width: min(42vw, 440px); color: var(--head); opacity: 0; pointer-events: none; z-index: 0;
-    transform: translate(60%, -50%) rotate(14deg); transition: transform 1.3s cubic-bezier(.2, .8, .2, 1), opacity 1.3s ease; }
-  .big-chai.in { opacity: .14; transform: translate(0, -50%) rotate(-4deg); }
-  html[data-style="ember"] .big-chai.in, html[data-style="telemetry"] .big-chai.in { opacity: .2; }
-  .big-chai svg { display: block; width: 100%; height: auto; }
-  .big-chai .steam path { animation: steam 3.2s ease-in-out infinite; opacity: .7; }
-  .big-chai .steam path:nth-child(2) { animation-delay: .6s; } .big-chai .steam path:nth-child(3) { animation-delay: 1.2s; }
-  @keyframes steam { 0%, 100% { transform: translateY(0); opacity: .2; } 50% { transform: translateY(-6px); opacity: .8; } }
-  html.shot .big-chai, html.shot .big-chai .steam path { transition: none; animation: none; }
   html.shot .water { transition: none; }
   html.shot .water svg { animation: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .water { transition: none; }
     .water svg { animation: none; }
-    .big-chai, .big-chai .steam path { transition: none; animation: none; }
     html { scroll-behavior: auto; }
     .reveal, .reveal.in { opacity: 1; transform: none; transition: none; }
     .col .bar, .bars .fill { transition: none; }
@@ -470,20 +460,7 @@ function chaiShower(slide) {
   setTimeout(() => box.remove(), 4000);
 }
 
-// One big, faint glass of chai behind the bill. It slides in, then stays.
-function bigChai() {
-  const el = h("div", { class: "big-chai", "aria-hidden": "true" });
-  el.innerHTML = '<svg viewBox="0 0 120 150">' +
-    '<g class="steam" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<path d="M42 30c-5 -7 5 -11 0 -19"/><path d="M60 26c-5 -7 5 -11 0 -19"/><path d="M78 30c-5 -7 5 -11 0 -19"/></g>' +
-    '<path d="M18 42h84l-9 98H27z" fill="var(--glass)" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>' +
-    '<path d="M23.5 64h73l-6.9 70H30.4z" fill="#C8873A"/>' +
-    '<path d="M30 50l3 32" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".35"/></svg>';
-  return el;
-}
-
 function playEffects(slide) {
-  slide.querySelectorAll(".big-chai").forEach((c) => c.classList.add("in"));
   if (calm()) {
     slide.querySelectorAll(".water").forEach((w) => w.classList.add("up"));
     return;
@@ -777,7 +754,6 @@ function render() {
           "So " + b.usd + " is about " + b.rupees + ", or " + b.chai + " cups of chai",
           b.chaiTime ? ". At two cups a day, that's " + b.chaiTime + " of chai breaks, and you spent them all on tokens." : ".",
           " The chaiwala would like a word.") : null), 3)));
-    out[out.length - 1].prepend(bigChai());
   }
 
   // Personality
@@ -1092,7 +1068,6 @@ function animate() {
     document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
     grow(document);
     document.querySelectorAll(".water").forEach((w) => w.classList.add("up"));
-    document.querySelectorAll(".big-chai").forEach((c) => c.classList.add("in"));
     return;
   }
   const fx = new IntersectionObserver((entries) => {
@@ -1133,7 +1108,6 @@ if (params.has("card") && V && !V.empty && V.card) {
     document.querySelectorAll(".bar[data-h]").forEach((b) => (b.style.height = b.dataset.h + "%"));
     document.querySelectorAll(".fill[data-w]").forEach((b) => (b.style.width = `calc((100% - 5rem) * ${b.dataset.w})`));
     document.querySelectorAll(".water").forEach((w) => w.classList.add("up"));
-    document.querySelectorAll(".big-chai").forEach((c) => c.classList.add("in"));
     // Show only the chosen slide, so it sits at the top of the page.
     document.querySelectorAll(".slide").forEach((el, i) => { if (i !== Number(shot[1])) el.style.display = "none"; });
   } else {

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Big numbers roll up as you scroll onto them, the footprint slide fills with water, and chai glasses rain down on the bill (with a big one steaming in the background). With "reduce motion" turned on, everything just shows in place.
+- Big numbers roll up as you scroll onto them, the footprint slide fills with water, and chai glasses rain down on the bill. With "reduce motion" turned on, everything just shows in place.
 
 ## 1.3.1 (2026-12-21)
 
