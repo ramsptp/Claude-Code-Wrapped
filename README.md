@@ -9,7 +9,7 @@ npx wrappedclaudecode
 **100% local.** Nothing is uploaded. The report is a single HTML file that can't even make network requests.
 
 <p align="center">
-  <img src="docs/images/card.png" width="420" alt="Example share card: My 2026 with Claude Code. I'm The Refactorer. Tokens 52.7M, Sessions 410, Days active 214, Longest streak 13 days, Favorite hour 10pm, Top tool Edit.">
+  <img src="docs/images/card.png" width="420" alt="Example share card: My 2026 with Claude Code. I'm The Refactorer. Tokens 51.6M, Sessions 399, Days active 210, Longest streak 12 days, Favorite hour 10pm, Top tool Edit.">
 </p>
 
 <p align="center"><sub>Example card made from demo data. Yours shows your own numbers, never your project names.</sub></p>
@@ -20,14 +20,18 @@ A scrolling report that opens in your browser, slide by slide:
 
 | | |
 |---|---|
-| ![The big number: tokens, sessions, prompts, days active](docs/images/slide-numbers.png) | ![Your rhythm: favorite hour and an hour-by-hour chart](docs/images/slide-rhythm.png) |
-| ![Claude's favorite tools as a bar chart](docs/images/slide-tools.png) | ![Your Claude Code personality](docs/images/slide-personality.png) |
+| ![Your year at a glance: hours spent, days, sessions and projects](docs/images/slide-glance.png) | ![The big number: tokens, with sessions, prompts and days active](docs/images/slide-numbers.png) |
+| ![Your rhythm: favorite hour and an hour-by-hour chart](docs/images/slide-rhythm.png) | ![Your manners: how often you said please, thanks and sorry](docs/images/slide-manners.png) |
+| ![Your footprint: a rough water and carbon range](docs/images/slide-footprint.png) | ![Your Claude Code personality](docs/images/slide-personality.png) |
 
-- **Big numbers:** tokens, sessions, prompts, days active
+- **Your year at a glance:** hours spent with Claude Code, days, sessions and projects, in context ("more than half of all days")
+- **Big numbers:** tokens, sessions, prompts, days active, and tokens in copies of *War and Peace*
 - **Your rhythm:** favorite hour of the day, weekdays vs weekends
 - **Longest streak**, busiest month and biggest day
 - **Top tools, projects and models**
 - **Deep work:** your longest session (active time) and lines changed
+- **Your manners:** how often you said please, thanks and sorry, and how often you stopped Claude mid-reply
+- **Your footprint, roughly:** a water and carbon range based on published AI estimates, with the sources linked
 - **Your personality:** The Bash Goblin, The Refactorer, The Night Shift, The Explorer and more, each with its own badge
 - **A share card** (1080×1350, fits Instagram, X and LinkedIn) with a download button, and your name and photo if you want them
 
@@ -59,6 +63,7 @@ npx wrappedclaudecode --hide-projects    # "Project A, B, C…" instead of folde
 | `--dir <path>` | Claude Code data folder to read (found automatically otherwise) |
 | `--out <file>` | Where to save the report (default: `~/.claude-code-wrapped/wrapped-<year>.html`) |
 | `--no-open` | Save the report without opening the browser |
+| `--no-words` | Don't count "please", "thanks" and "sorry" in your prompts |
 | `--style <name>` | Style to open in: `zine`, `parchment`, `ember` or `telemetry` |
 | `--json` | Print the raw stats as JSON |
 | `--no-archive` | Don't read or update the archive (see below) |
@@ -89,10 +94,11 @@ The report always tells you how many days it's based on.
 
 - Everything runs on your computer. Nothing is sent anywhere.
 - The report page has a strict Content-Security-Policy: it can't load or send anything over the network.
-- It reads counts and timestamps, never your prompts, code or file contents.
+- It reads counts and timestamps. Your prompts, code and file contents are never saved or shown.
+- For the manners slide it counts "please", "thanks" and "sorry" in your prompts as it reads them, and keeps only the numbers. `--no-words` turns this off.
 - From `~/.claude.json` it reads only the stats fields, never your account details.
 - The share card never shows project names. Use `--hide-projects` to hide them in the report too.
-- The archive holds daily counts, model names and project folder paths, nothing else.
+- The archive holds daily counts (including those word counts), model names and project folder paths, nothing else.
 - Claude Code's own files are never modified.
 
 ## Troubleshooting

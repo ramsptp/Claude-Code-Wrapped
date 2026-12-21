@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { fmt, compact, duration, hour12, monthName, longDate, shortDate, titleFor, coverageNote } from './summary.js';
+import { estimateFootprint, FOOTPRINT_SOURCES, CUP_ML } from './footprint.js';
 
 const TEMPLATE = new URL('./template.html', import.meta.url);
 const PLACEHOLDER = '/*__VIEW__*/null';
@@ -69,7 +70,12 @@ export function buildView(s, now = new Date()) {
     empty: !s.daysActive,
     coverage: coverageNote(s.coverage),
     rangeText: s.coverage.firstDate ? `${shortDate(s.coverage.firstDate)} – ${shortDate(s.coverage.lastDate)}` : '',
-    first: s.firstEver ? { date: longDate(s.firstEver), projects: fmt(s.projectsEver), startups: fmt(s.numStartups) } : null,
+    first: s.firstEver ? started(s, year) : null,
+    glance: glance(s, year),
+    lateNights: s.lateNights,
+    pages: s.totals.linesAdded >= 100 ? fmt(Math.round(s.totals.linesAdded / LINES_PER_PAGE)) : null,
+    manners: manners(s),
+    footprint: footprint(s.replies),
     numbers: {
       tokens: compact(s.totals.tokens),
       tokensFull: fmt(s.totals.tokens),
@@ -77,6 +83,7 @@ export function buildView(s, now = new Date()) {
       prompts: fmt(s.totals.prompts),
       daysActive: fmt(s.daysActive),
       cacheRead: s.totals.cacheRead ? compact(s.totals.cacheRead) : null,
+      books: books(s.totals.tokens),
     },
     rhythm: s.favoriteHour == null ? null : {
       favorite: hour12(s.favoriteHour),
@@ -113,6 +120,105 @@ export function buildView(s, now = new Date()) {
     generated: longDate(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`),
   };
 }
+
+// Rough sizes for the fun comparisons.
+const WAR_AND_PEACE_TOKENS = 780_000; // about 587,000 words
+const NOVEL_WORDS = 90_000;
+const LINES_PER_PAGE = 50;
+const MOVIE_HOURS = 2;
+const ORDINAL = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** "Where it started": all-time facts, worded by whether that was before this range. */
+function started(s, year) {
+  const before = Boolean(s.range.since && s.firstEver < s.range.since);
+  const years = year && before ? Number(year) - Number(s.firstEver.slice(0, 4)) + 1 : null;
+  return {
+    date: longDate(s.firstEver),
+    monthYear: `${MONTH_NAMES[Number(s.firstEver.slice(5, 7)) - 1]} ${s.firstEver.slice(0, 4)}`,
+    before,
+    togetherText: years && years >= 2 ? `This is your ${ORDINAL[years] ?? `${years}th`} year together.` : null,
+    projects: fmt(s.projectsEver),
+    startups: fmt(s.numStartups),
+  };
+}
+
+/** "Your 2026 at a glance": time spent and how often, in context. */
+function glance(s, year) {
+  if (!s.daysActive) return null;
+  const hours = s.totals.activeMs / 3_600_000;
+  let often;
+  if (s.daysActive * 1.2 >= s.rangeDays) often = 'almost every day';
+  else if (s.daysActive * 2 >= s.rangeDays) often = 'more than half of all days';
+  else often = `about 1 day in ${Math.round(s.rangeDays / s.daysActive)}`;
+  const movies = Math.round(hours / MOVIE_HOURS);
+  return {
+    heading: year ? `Your ${year} at a glance` : 'At a glance',
+    time: hours >= 1 ? fmt(Math.round(hours)) : s.totals.activeMs > 0 ? duration(s.totals.activeMs) : null,
+    timeUnit: hours >= 1 ? (Math.round(hours) === 1 ? 'hour' : 'hours') : '',
+    days: fmt(s.daysActive),
+    sessions: fmt(s.totals.sessions),
+    projects: s.projectsInRange ? fmt(s.projectsInRange) : null,
+    often,
+    movies: movies >= 2 ? fmt(movies) : null,
+    partial: s.timedDays < s.daysActive
+      ? `Time is counted on the ${fmt(s.timedDays)} of your ${fmt(s.daysActive)} days that still have timestamps.`
+      : null,
+  };
+}
+
+function books(tokens) {
+  const copies = tokens / WAR_AND_PEACE_TOKENS;
+  if (copies >= 1.5) return `about ${fmt(Math.round(copies))} copies of War and Peace`;
+  if (copies >= 0.75) return 'about one copy of War and Peace';
+  if (copies >= 0.05) return `about ${Math.round(copies * 100)}% of War and Peace`;
+  return null;
+}
+
+/** Polite-word counts and interruptions, with a verdict. */
+function manners(s) {
+  const w = s.words;
+  const stops = s.totals.interruptions;
+  if (!w && !stops) return null;
+  let verdict = null;
+  if (w) {
+    const rate = s.totals.prompts ? w.please / s.totals.prompts : 0;
+    if (rate >= 0.25) verdict = 'Claude feels very appreciated.';
+    else if (rate >= 0.08) verdict = 'Polite, but never over the top.';
+    else if (w.please > 0) verdict = 'You save your pleases for special occasions.';
+    else verdict = "Not a single please. Claude didn't take it personally.";
+  }
+  const novels = w ? w.total / NOVEL_WORDS : 0;
+  return {
+    please: w ? fmt(w.please) : null,
+    thanks: w ? fmt(w.thanks) : null,
+    sorry: w ? w.sorry : 0,
+    verdict,
+    typed: w && w.total ? fmt(w.total) : null,
+    typedLike: !w ? null : novels >= 1.5 ? `about ${fmt(Math.round(novels))} novels` : novels >= 0.75 ? 'about a novel' : novels >= 0.1 ? `about ${Math.round(novels * 100)}% of a novel` : null,
+    interruptions: stops ? fmt(stops) : null,
+    interruptQuip: stops >= 50 ? "It's fine. It's used to it." : null,
+  };
+}
+
+/** Water and carbon as a range (see footprint.js for where the numbers come from). */
+function footprint(replies) {
+  const f = estimateFootprint(replies);
+  if (!f) return null;
+  const litres = (l) => (l < 1 ? `${fmt(Math.max(1, Math.round(l * 1000)))} mL` : `${fmtNum(l)} L`);
+  const kg = (k) => (k < 1 ? `${fmt(Math.max(1, Math.round(k * 1000)))} g` : `${fmtNum(k)} kg`);
+  const cups = Math.round((f.water[1] * 1000) / CUP_ML);
+  const km = Math.round((f.co2[1] * 1000) / FOOTPRINT_SOURCES.car.co2gPerKm);
+  return {
+    replies: fmt(replies),
+    water: [litres(f.water[0]), litres(f.water[1])],
+    co2: [kg(f.co2[0]), kg(f.co2[1])],
+    cups: cups >= 1 ? fmt(cups) : null,
+    km: km >= 1 ? fmt(km) : null,
+    sources: Object.values(FOOTPRINT_SOURCES).map(({ label, url }) => ({ label, url })),
+  };
+}
+const fmtNum = (x) => (x >= 100 ? fmt(Math.round(x)) : x >= 10 ? x.toFixed(0) : x.toFixed(1).replace(/\.0$/, ''));
 
 /**
  * What goes on the share card: the personality and six stats.

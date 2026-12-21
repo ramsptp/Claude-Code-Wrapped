@@ -19,13 +19,16 @@ export function formatSummary(s, { color = false } = {}) {
   row('Prompts', fmt(s.totals.prompts));
   row('Tokens', compact(s.totals.tokens));
   row('Days active', fmt(s.daysActive));
+  if (s.totals.activeMs > 0) row('Time spent', duration(s.totals.activeMs));
+  if (s.projectsInRange) row('Projects', fmt(s.projectsInRange));
   if (s.longestStreak) row('Longest streak', `${s.longestStreak.days} day${s.longestStreak.days === 1 ? '' : 's'}`);
   if (s.busiestMonth) row('Busiest month', monthName(s.busiestMonth.month));
   if (s.favoriteHour != null) row('Favorite hour', `${hour12(s.favoriteHour)} (${s.hourLabel})`);
   if (s.longestSession) row('Longest session', duration(s.longestSession.durationMs));
   if (s.totals.linesAdded || s.totals.linesRemoved) row('Lines changed', `+${fmt(s.totals.linesAdded)} / -${fmt(s.totals.linesRemoved)}`);
   if (s.firstEver) row('First day ever', longDate(s.firstEver));
-  if (s.projectsEver) row('Projects', fmt(s.projectsEver));
+  if (s.projectsEver) row('Projects ever', fmt(s.projectsEver));
+  if (s.words) row('Said please', `${fmt(s.words.please)} times`);
 
   const list = (heading, items, value) => {
     if (!items.length) return;

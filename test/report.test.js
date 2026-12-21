@@ -118,6 +118,35 @@ test('report: every personality has a badge', async () => {
   }
 });
 
+test('report: new totals, and prompt text never reaches the page', async () => {
+  const s = await stats();
+  assert.ok(s.totals.activeMs > 0, 'time spent is counted');
+  assert.equal(s.totals.interruptions, 1);
+  assert.equal(s.words.please, 1);
+  assert.ok(s.projectsInRange >= 1);
+  const v = buildView(s, NOW);
+  assert.ok(v.glance && v.glance.sessions);
+  assert.equal(v.manners.please, '1');
+  assert.ok(v.footprint && v.footprint.water.length === 2 && v.footprint.sources.length === 3);
+  const html = buildReport(s, { now: NOW });
+  for (const text of ['SECRETWORDS', 'todo app', 'dark mode', 'SECRET PROMPT']) assert.ok(!html.includes(text), `no prompt text: ${text}`);
+});
+
+test('stats: words can be turned off', async () => {
+  const s = await stats({ words: false });
+  assert.equal(s.words, null);
+  assert.equal(buildView(s, NOW).manners.please, null, 'interruptions still shown');
+});
+
+test('view: "where it started" says when it was before this year', async () => {
+  const s = await stats();
+  const v = buildView({ ...s, firstEver: '2025-03-14' }, NOW);
+  assert.equal(v.first.before, true);
+  assert.equal(v.first.monthYear, 'March 2025');
+  assert.equal(v.first.togetherText, 'This is your second year together.');
+  assert.equal(buildView({ ...s, firstEver: '2026-02-18' }, NOW).first.before, false);
+});
+
 test('cli: rejects an unknown style', async () => {
   const errors = [];
   const err = console.error;

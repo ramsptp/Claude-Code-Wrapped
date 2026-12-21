@@ -204,9 +204,39 @@ You do these yourself. Claude tells you the steps when each one comes up.
 
 ---
 
-## 7. Later ideas (not for v1)
+## 7. Version 1.2 plan: context, footprint and fun stats
+
+All three passes were built together in one PR (`feat/context-footprint-fun`).
+
+Shipped in 1.1.0: four styles with a picker, personality badges, name and photo on the card, new outro.
+
+### 7.1 Context (PR 1)
+- **"Where it started" is all-time, and says so.** The first-use date can be before this year. If it is: "You've been using Claude Code since March 2025. This is your second year together." The startup and folder counts get an "all time" label.
+- **New slide after it: "Your 2026 at a glance".** Hours spent this year (the sum of active session time, breaks over 30 min left out), days active, sessions, and projects touched *this year*, plus a comparison ("about 1 day in 15"). If only ~30 days of detail survived, say it here.
+- **A context pass on every slide:** this year vs. all time, and a comparison next to each big number.
+- Needs new totals in `stats.js`: active time for the year and projects in range.
+
+### 7.2 Footprint slide (PR 2)
+- Water and carbon as a **range**, labelled an estimate. There is no official per-token figure for Claude, and public estimates vary widely.
+- Check the published figures before building (candidates: Google's 2025 per-prompt figures for Gemini, Mistral's life-cycle study) and link the sources in a "how we got this" note.
+- Equivalents: cups of tea, phone charges, minutes of video streaming, km driven.
+- Not on the share card, so rough estimates aren't passed around as facts.
+
+### 7.3 Fun stats (PR 3)
+- From data already read: tokens as copies of a long novel, lines added as a stack of printed pages, hours as movies or flights, nights with sessions after midnight.
+- **Interruptions:** "You interrupted Claude 47 times", from the interruption markers in session files.
+- **Word counts (approved):** how often the user typed *please*, *thanks* and *sorry*.
+  - Counted locally from a fixed word list. Prompt text is never stored or shown; only the counts are kept, in the report and the archive.
+  - A `--no-words` option turns it off. The README privacy section says exactly what is counted.
+  - Tests use the fixture prompts to check no prompt text reaches the report.
+
+### 7.4 Release 1.2.0 (PR 4)
+Version bump and changelog. The user merges and runs `npm publish`, as for 1.1.0.
+
+---
+
+## 8. Later ideas
 - Desktop app extras: session titles, plan-limit usage
 - Compare with last year (from the archive)
-- Theme picker for the card
 - A GitHub Action that posts your Wrapped to your profile README
 - Auto-run `save` from a Claude Code hook (in the hooks pack)

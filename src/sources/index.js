@@ -8,7 +8,7 @@ import { readClaudeJson } from './claude-json.js';
 /**
  * Find every data folder and read all four sources from each.
  *
- * @param {object} [opts]  same as findDataDirs: { dir, env, home }
+ * @param {object} [opts]  same as findDataDirs: { dir, env, home }, plus words: false to skip word counts
  * @returns {Promise<{ checked: string[], folders: FolderData[] }>}
  *
  * @typedef {object} FolderData
@@ -21,12 +21,13 @@ import { readClaudeJson } from './claude-json.js';
 export async function loadAll(opts = {}) {
   const home = opts.home ?? os.homedir();
   const { dirs, checked } = findDataDirs({ ...opts, home });
+  const words = opts.words !== false;
   const folders = [];
   for (const dir of dirs) {
     const sessions = [];
     for (const file of listSessionFiles(dir)) {
       try {
-        sessions.push(await readSessionFile(file));
+        sessions.push(await readSessionFile(file, { words }));
       } catch {
         // Unreadable file: skip it rather than fail the whole run.
       }
@@ -35,7 +36,7 @@ export async function loadAll(opts = {}) {
       dir,
       sessions,
       statsCache: readStatsCache(dir),
-      history: readHistory(dir),
+      history: readHistory(dir, { words }),
       claudeJson: readClaudeJson(claudeJsonCandidates(dir, home)),
     });
   }

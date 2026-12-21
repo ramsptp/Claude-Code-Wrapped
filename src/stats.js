@@ -1,19 +1,25 @@
 import { dayKey } from './merge.js';
 import { pickPersonality } from './personality.js';
+import { emptyWords, addWords } from './words.js';
 
 /**
  * Turn merged days into the stats shown on the page and card.
  * Pure function: same input, same output.
  *
  * @param {import('./merge.js').Merged} merged
- * @param {{ since?: string, until?: string, hideProjects?: boolean, top?: number }} [opts]
- *        since / until are inclusive YYYY-MM-DD dates
+ * @param {{ since?: string, until?: string, hideProjects?: boolean, top?: number, today?: string, words?: boolean }} [opts]
+ *        since / until are inclusive YYYY-MM-DD dates; today caps the range for "1 day in N";
+ *        words: false leaves out the polite-word counts
  */
-export function computeStats(merged, { since = '0000-00-00', until = '9999-99-99', hideProjects = false, top = 5 } = {}) {
+export function computeStats(merged, { since = '0000-00-00', until = '9999-99-99', hideProjects = false, top = 5, today = dayKey(Date.now()), words: showWords = true } = {}) {
   const inRange = (date) => date >= since && date <= until;
   const days = Object.values(merged.days).filter((d) => inRange(d.date) && (d.messages > 0 || d.prompts > 0));
 
-  const totals = { sessions: 0, prompts: 0, messages: 0, tokens: 0, cacheRead: 0, toolCalls: 0, linesAdded: 0, linesRemoved: 0 };
+  const totals = { sessions: 0, prompts: 0, messages: 0, tokens: 0, cacheRead: 0, toolCalls: 0, linesAdded: 0, linesRemoved: 0, activeMs: 0, interruptions: 0 };
+  const words = emptyWords();
+  let timedDays = 0;
+  let wordDays = 0;
+  let lateNights = 0;
   const hours = new Array(24).fill(0);
   const tools = {};
   const projects = {};
@@ -33,6 +39,11 @@ export function computeStats(merged, { since = '0000-00-00', until = '9999-99-99
     totals.toolCalls += d.toolCalls;
     totals.linesAdded += d.linesAdded;
     totals.linesRemoved += d.linesRemoved;
+    totals.activeMs += d.activeMs ?? 0;
+    totals.interruptions += d.interruptions ?? 0;
+    if (d.source !== 'stats-cache') timedDays++;
+    if (d.words && d.words.total > 0) { wordDays++; addWords(words, d.words); }
+    if (d.hours[0] + d.hours[1] + d.hours[2] + d.hours[3] + d.hours[4] > 0) lateNights++;
     if (d.source !== 'sessions') totals.sessions += d.sessions;
     d.hours.forEach((n, h) => (hours[h] += n));
     for (const [name, n] of Object.entries(d.tools)) {
@@ -83,6 +94,10 @@ export function computeStats(merged, { since = '0000-00-00', until = '9999-99-99
   const night = [22, 23, 0, 1, 2, 3, 4].reduce((a, h) => a + hours[h], 0);
   const busiestMonthEntry = Object.entries(months).sort((a, b) => b[1] - a[1])[0];
   const detailedDates = days.filter((d) => d.source === 'sessions').map((d) => d.date).sort();
+  // Calendar days the range covers so far (for "about 1 day in N").
+  const spanStart = since !== '0000-00-00' ? since : activeDates[0];
+  const spanEnd = [until, today].sort()[0];
+  const rangeDays = spanStart && spanEnd >= spanStart ? daysBetween(spanStart, spanEnd) + 1 : activeDates.length;
 
   const stats = {
     range: { since: since === '0000-00-00' ? null : since, until: until === '9999-99-99' ? null : until },
@@ -96,6 +111,12 @@ export function computeStats(merged, { since = '0000-00-00', until = '9999-99-99
     },
     totals,
     daysActive: activeDates.length,
+    rangeDays,
+    timedDays,
+    projectsInRange: projectRank.length,
+    replies: Math.max(0, totals.messages - totals.prompts),
+    lateNights,
+    words: showWords && wordDays ? { ...words, days: wordDays } : null,
     longestStreak: longestStreak(activeDates),
     busiestDay,
     busiestMonth: busiestMonthEntry ? { month: busiestMonthEntry[0], messages: busiestMonthEntry[1] } : null,
@@ -137,6 +158,10 @@ export function longestStreak(dates) {
     prev = date;
   }
   return best;
+}
+
+function daysBetween(a, b) {
+  return Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000);
 }
 
 function nextDay(date) {
