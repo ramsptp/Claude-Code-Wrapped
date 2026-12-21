@@ -241,9 +241,16 @@ function limits(s) {
   const hits = s.totals?.limitHits ?? 0;
   if (!hits) return null;
   const worst = s.limitWorstDay;
+  const hour = s.totals.limitHitsHour ?? 0, weekly = s.totals.limitHitsWeekly ?? 0;
   return {
     hits: fmt(hits),
     once: hits === 1,
+    // Only split when the notes said which limit; older ones don't.
+    hour: hour || weekly ? fmt(hour) : null,
+    weekly: hour || weekly ? fmt(weekly) : null,
+    weeklyQuip: weekly >= 3 ? 'Whole weeks of Claude, used up early. Repeatedly.'
+      : weekly ? 'A whole week of Claude, used up early.' : 'Never ran out a whole week. Restraint.',
+    hourQuip: hour >= 10 ? 'Back in a few hours. Every time.' : hour ? 'Back in a few hours.' : 'Never once.',
     quip: hits === 1 ? 'Just once. Claude needed a nap.'
       : hits >= 25 ? 'At this point the limit should be paying you rent.'
       : hits >= 10 ? 'You and Claude both needed a break. Claude admitted it first.'

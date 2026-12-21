@@ -750,9 +750,11 @@ function render() {
       reveal(h("p", { class: "kicker" }, "Your limits")),
       reveal(h("h1", null, "You hit the usage limit ", h("span", { class: "accent" }, count(L.hits)), L.once ? " time." : " times."), 1),
       reveal(h("p", { class: "lede" }, L.quip), 2),
-      L.worstDay ? reveal(h("div", { class: "tiles" },
-        h("div", { class: "tile" }, h("div", { class: "label" }, "Your worst day"), h("div", { class: "value" }, L.worstDay.date),
-          h("div", { class: "sub" }, "You hit it " + L.worstDay.hits + " times that day."))), 3) : null,
+      L.hour || L.worstDay ? reveal(h("div", { class: "tiles" },
+        L.hour ? h("div", { class: "tile" }, h("div", { class: "label" }, "5-hour limit"), h("div", { class: "value" }, L.hour), h("div", { class: "sub" }, L.hourQuip)) : null,
+        L.weekly ? h("div", { class: "tile" }, h("div", { class: "label" }, "Weekly limit"), h("div", { class: "value" }, L.weekly), h("div", { class: "sub" }, L.weeklyQuip)) : null,
+        L.worstDay ? h("div", { class: "tile" }, h("div", { class: "label" }, "Your worst day"), h("div", { class: "value" }, L.worstDay.date),
+          h("div", { class: "sub" }, "You hit it " + L.worstDay.hits + " times that day.")) : null), 3) : null,
       reveal(h("p", { class: "note" }, "Counted from Claude Code's \u201climit reached\u201d notes in your session logs. Retries within an hour count once, and only days that still have full detail are included."), 3)));
   }
 

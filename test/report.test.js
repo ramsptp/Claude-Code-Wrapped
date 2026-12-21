@@ -226,6 +226,10 @@ test('limits: own slide only when the limit was hit, even without word counts', 
   const v = buildView(hit, NOW);
   assert.equal(v.limits.hits, '4');
   assert.equal(v.limits.worstDay.hits, '2');
+  assert.equal(v.limits.hour, null, 'no split when the notes never said which limit');
+  const split = buildView({ ...hit, totals: { ...hit.totals, limitHitsHour: 3, limitHitsWeekly: 1 } }, NOW).limits;
+  assert.equal(split.hour, '3');
+  assert.equal(split.weekly, '1');
   assert.match(v.limits.worstDay.date, /March 1, 2026/);
   assert.equal(buildView({ ...hit, totals: { ...hit.totals, limitHits: 1 }, limitWorstDay: { date: '2026-03-01', hits: 1 } }, NOW).limits.worstDay, null, 'one hit has no worst day');
 });

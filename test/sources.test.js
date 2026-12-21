@@ -253,9 +253,16 @@ test('readSessionFile: counts usage-limit notes, only from error replies', async
   fs.writeFileSync(file, lines.join('\n'));
   const r = await readSessionFile(file);
   assert.equal(r.limitHits.length, 4);
+  assert.deepEqual(r.limitHits.map((x) => x.kind), ['hour', 'hour', null, null]);
   assert.equal(r.replies.length, 2, 'limit notes are not replies');
   const { days } = mergeSources([{ dir, sessions: [r], statsCache: null, history: [], claudeJson: null }]);
   const hits = Object.values(days).reduce((a, d) => a + (d.limitHits ?? 0), 0);
   assert.equal(hits, 3, 'a retry within the hour is the same hit');
+  assert.equal(Object.values(days).reduce((a, d) => a + (d.limitHitsHour ?? 0), 0), 1);
+  const { limitKind } = await import('../src/sources/sessions.js');
+  assert.equal(limitKind('Weekly limit reached ∙ resets Oct 9, 2pm'), 'weekly');
+  assert.equal(limitKind('Opus weekly limit reached ∙ resets Mon'), 'weekly');
+  assert.equal(limitKind('5-hour limit reached ∙ resets 3pm'), 'hour');
+  assert.equal(limitKind('Claude AI usage limit reached|1772380800'), null);
   fs.rmSync(dir, { recursive: true, force: true });
 });

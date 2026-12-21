@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- New "Your limits" slide: how many times you hit the usage limit, and your worst day. It only appears if you hit it at least once. Retries within an hour count once.
+- New "Your limits" slide: how many times you hit the usage limit, split into 5-hour and weekly, and your worst day. It only appears if you hit it at least once. Retries within an hour count once.
 - The terminal summary shows usage-limit hits too.
 
 ## 1.4.1 (2026-12-21)
