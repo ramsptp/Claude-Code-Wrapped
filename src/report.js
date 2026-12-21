@@ -132,7 +132,8 @@ const WAR_AND_PEACE_TOKENS = 780_000; // about 587,000 words
 const NOVEL_WORDS = 90_000;
 const LINES_PER_PAGE = 50;
 const MOVIE_HOURS = 2;
-const CHAI_USD = 4; // a cup of chai at a café
+// A cup of chai is ₹10. Converted at the USD/INR mid-market rate on the date below.
+const CHAI = { inr: 10, inrPerUsd: 92.35, rateDate: '2026-12-20', rateUrl: 'https://www.xe.com/currencyconverter/convert/?Amount=1&From=USD&To=INR' };
 const ORDINAL = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -231,16 +232,33 @@ function habits(s) {
   };
 }
 
+/** How long the chai would last at two cups a day. */
+function chaiTime(cups) {
+  const days = cups / 2;
+  if (days >= 730) return `${fmtNum(days / 365)} years`;
+  if (days >= 60) return `${Math.round(days / 30)} months`;
+  if (days >= 2) return `${Math.round(days)} days`;
+  return null;
+}
+
 /** What the tokens would have cost at Claude API list prices. */
 function bill(s) {
   const c = s.apiCost;
   if (!c || c.usd < 1) return null;
-  const chai = Math.round(c.usd / CHAI_USD);
+  const inr = c.usd * CHAI.inrPerUsd;
+  const chai = Math.round(inr / CHAI.inr);
   return {
     usd: '$' + (c.usd >= 100 ? fmt(Math.round(c.usd)) : c.usd.toFixed(2)),
     days: fmt(c.days),
     allDays: c.days >= s.daysActive,
     chai: chai >= 2 ? fmt(chai) : null,
+    rupees: '₹' + fmt(Math.round(inr)),
+    chaiTime: chaiTime(chai),
+    chaiPrice: `₹${CHAI.inr}`,
+    chaiUsd: '$' + (CHAI.inr / CHAI.inrPerUsd).toFixed(2),
+    rate: `₹${CHAI.inrPerUsd}`,
+    rateDate: longDate(CHAI.rateDate),
+    rateUrl: CHAI.rateUrl,
     checked: longDate(PRICES_CHECKED),
     url: PRICES_URL,
   };

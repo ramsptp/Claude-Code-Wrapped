@@ -3,7 +3,7 @@
 ## Unreleased
 
 - The birthday box asks only for the month and day, never the year.
-- The bill compares to cups of chai instead of lattes.
+- The bill compares to cups of chai (₹10 each, converted at the mid-market rate) instead of lattes, with the working shown under "How we got this".
 
 ## 1.3.0 (2026-12-21)
 

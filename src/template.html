@@ -656,7 +656,13 @@ function render() {
         h("p", null, "Every reply's input, output and cached tokens, priced per model from ",
           h("a", { href: b.url, target: "_blank", rel: "noopener" }, "Anthropic's pricing page"), " as of " + b.checked + ". ",
           "Cache writes use the 5-minute rate, and models without a listed price are left out, so the real figure could be higher. ",
-          "If you're on a subscription, you paid your plan price, not this.")), 3)));
+          "If you're on a subscription, you paid your plan price, not this."),
+        b.chai ? h("p", null, "Why chai? Because dollars mean nothing to anyone at 4pm. ",
+          "A cup is " + b.chaiPrice + " at the corner stall (about " + b.chaiUsd + " at " + b.rate + " to the dollar, the ",
+          h("a", { href: b.rateUrl, target: "_blank", rel: "noopener" }, "mid-market rate"), " on " + b.rateDate + "). ",
+          "So " + b.usd + " is about " + b.rupees + ", or " + b.chai + " cups of chai",
+          b.chaiTime ? ". At two cups a day, that's " + b.chaiTime + " of chai breaks, and you spent them all on tokens." : ".",
+          " The chaiwala would like a word.") : null), 3)));
   }
 
   // Personality
