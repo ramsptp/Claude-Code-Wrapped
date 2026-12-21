@@ -39,6 +39,7 @@ A scrolling report that opens in your browser, slide by slide:
 - **Deep work:** your longest session (active time) and lines changed
 - **Your manners:** how often you said please, thanks and sorry, and how often you stopped Claude mid-reply
 - **Your habits:** how often Claude said "You're absolutely right", how often you just said "go on", typed in ALL CAPS, swore, or said it still doesn't work, and how many words Claude wrote for each of yours
+- **Your limits:** how many times you hit the 5-hour and weekly usage limits, and your worst day (only shown if you hit it)
 - **Your bill:** what your tokens would have cost at Claude API list prices (most people pay a subscription, so it's a "what if")
 - **Your footprint, roughly:** a water and carbon range based on published AI estimates, with the sources linked
 - **Your personality:** The Bash Goblin, The Refactorer, The Night Shift, The Explorer and more, each with its own badge

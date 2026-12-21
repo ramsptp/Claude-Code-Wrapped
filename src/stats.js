@@ -15,7 +15,8 @@ export function computeStats(merged, { since = '0000-00-00', until = '9999-99-99
   const inRange = (date) => date >= since && date <= until;
   const days = Object.values(merged.days).filter((d) => inRange(d.date) && (d.messages > 0 || d.prompts > 0));
 
-  const totals = { sessions: 0, prompts: 0, messages: 0, tokens: 0, cacheRead: 0, toolCalls: 0, linesAdded: 0, linesRemoved: 0, activeMs: 0, interruptions: 0 };
+  const totals = { sessions: 0, prompts: 0, messages: 0, tokens: 0, cacheRead: 0, toolCalls: 0, linesAdded: 0, linesRemoved: 0, activeMs: 0, interruptions: 0, limitHits: 0, limitHitsHour: 0, limitHitsWeekly: 0 };
+  let limitWorstDay = null;
   const words = emptyWords();
   let timedDays = 0;
   let wordDays = 0;
@@ -46,6 +47,10 @@ export function computeStats(merged, { since = '0000-00-00', until = '9999-99-99
     totals.linesRemoved += d.linesRemoved;
     totals.activeMs += d.activeMs ?? 0;
     totals.interruptions += d.interruptions ?? 0;
+    totals.limitHits += d.limitHits ?? 0;
+    totals.limitHitsHour += d.limitHitsHour ?? 0;
+    totals.limitHitsWeekly += d.limitHitsWeekly ?? 0;
+    if ((d.limitHits ?? 0) > (limitWorstDay?.hits ?? 0)) limitWorstDay = { date: d.date, hits: d.limitHits };
     if (d.source !== 'stats-cache') timedDays++;
     if (d.words && d.words.total > 0) { wordDays++; addWords(words, d.words); }
     if (d.hours[0] + d.hours[1] + d.hours[2] + d.hours[3] + d.hours[4] > 0) lateNights++;
@@ -147,6 +152,7 @@ export function computeStats(merged, { since = '0000-00-00', until = '9999-99-99
     topPrograms: topN(programs, top).map(([name, count]) => ({ name, count })),
     apiCost: apiCost > 0 ? { usd: apiCost, days: pricedDays } : null,
     holidays,
+    limitWorstDay,
     activity,
     firstEver: merged.meta.firstStartTime ? dayKey(Date.parse(merged.meta.firstStartTime)) : activeDates[0] ?? null,
     projectsEver: merged.meta.projectsEver.length,

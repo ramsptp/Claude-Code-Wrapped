@@ -79,6 +79,7 @@ export function buildView(s, now = new Date()) {
     habits: habits(s),
     footprint: footprint(s.replies),
     bill: bill(s),
+    limits: limits(s),
     programs: s.topPrograms?.length ? programs(s.topPrograms) : null,
     holidays: (s.holidays ?? []).map((x) => ({ name: x.name, date: longDate(x.date), messages: fmt(x.messages) })),
     activity: s.activity ?? {},
@@ -232,6 +233,29 @@ function habits(s) {
     items,
     ratio: ratio >= 2 ? fmt(ratio) : null,
     clean: !n('swears') && !n('yells'),
+  };
+}
+
+/** Times a usage limit was hit, and the worst day. Not a word count, so it shows with --no-words too. */
+function limits(s) {
+  const hits = s.totals?.limitHits ?? 0;
+  if (!hits) return null;
+  const worst = s.limitWorstDay;
+  const hour = s.totals.limitHitsHour ?? 0, weekly = s.totals.limitHitsWeekly ?? 0;
+  return {
+    hits: fmt(hits),
+    once: hits === 1,
+    // Only split when the notes said which limit; older ones don't.
+    hour: hour || weekly ? fmt(hour) : null,
+    weekly: hour || weekly ? fmt(weekly) : null,
+    weeklyQuip: weekly >= 3 ? 'Whole weeks of Claude, used up early. Repeatedly.'
+      : weekly ? 'A whole week of Claude, used up early.' : 'Never ran out a whole week. Restraint.',
+    hourQuip: hour >= 10 ? 'Back in a few hours. Every time.' : hour ? 'Back in a few hours.' : 'Never once.',
+    quip: hits === 1 ? 'Just once. Claude needed a nap.'
+      : hits >= 25 ? 'At this point the limit should be paying you rent.'
+      : hits >= 10 ? 'You and Claude both needed a break. Claude admitted it first.'
+      : 'Even Claude needs a break sometimes.',
+    worstDay: worst && worst.hits >= 2 ? { date: longDate(worst.date), hits: fmt(worst.hits) } : null,
   };
 }
 

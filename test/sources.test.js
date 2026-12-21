@@ -231,3 +231,38 @@ test('readHistory: word counts without the text', () => {
   assert.equal(h[0].words.please, 0);
   assert.ok(!JSON.stringify(h).includes('SECRET'));
 });
+
+// ---------- usage limit hits ----------
+
+test('readSessionFile: counts usage-limit notes, only from error replies', async () => {
+  const { mergeSources } = await import('../src/merge.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ccw-limit-'));
+  const file = path.join(dir, 's.jsonl');
+  const note = (ts, text, extra = {}) => JSON.stringify({ type: 'assistant', sessionId: 's', timestamp: ts, isApiErrorMessage: true,
+    message: { id: 'x' + ts, model: '<synthetic>', role: 'assistant', content: [{ type: 'text', text }], usage: { input_tokens: 0, output_tokens: 0 } }, ...extra });
+  const lines = [
+    note('2026-03-01T10:00:00Z', '5-hour limit reached ∙ resets 3pm'),
+    note('2026-03-01T10:05:00Z', '5-hour limit reached ∙ resets 3pm'), // a retry: same hit
+    note('2026-03-01T16:00:00Z', 'Claude AI usage limit reached|1772380800'),
+    note('2026-03-02T09:00:00Z', "You've hit your limit · resets 2pm"),
+    note('2026-03-02T12:00:00Z', 'API Error: 500 Internal server error'), // other errors don't count
+    // Claude talking about limits in a normal reply doesn't count.
+    JSON.stringify({ type: 'assistant', sessionId: 's', timestamp: '2026-03-03T10:00:00Z',
+      message: { id: 'real', model: 'claude-opus-5-5', role: 'assistant', content: [{ type: 'text', text: 'The usage limit reached its cap. Weekly limit reached ∙ resets.' }], usage: { input_tokens: 5, output_tokens: 5 } } }),
+  ];
+  fs.writeFileSync(file, lines.join('\n'));
+  const r = await readSessionFile(file);
+  assert.equal(r.limitHits.length, 4);
+  assert.deepEqual(r.limitHits.map((x) => x.kind), ['hour', 'hour', null, null]);
+  assert.equal(r.replies.length, 2, 'limit notes are not replies');
+  const { days } = mergeSources([{ dir, sessions: [r], statsCache: null, history: [], claudeJson: null }]);
+  const hits = Object.values(days).reduce((a, d) => a + (d.limitHits ?? 0), 0);
+  assert.equal(hits, 3, 'a retry within the hour is the same hit');
+  assert.equal(Object.values(days).reduce((a, d) => a + (d.limitHitsHour ?? 0), 0), 1);
+  const { limitKind } = await import('../src/sources/sessions.js');
+  assert.equal(limitKind('Weekly limit reached ∙ resets Oct 9, 2pm'), 'weekly');
+  assert.equal(limitKind('Opus weekly limit reached ∙ resets Mon'), 'weekly');
+  assert.equal(limitKind('5-hour limit reached ∙ resets 3pm'), 'hour');
+  assert.equal(limitKind('Claude AI usage limit reached|1772380800'), null);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

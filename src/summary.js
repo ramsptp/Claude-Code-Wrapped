@@ -29,6 +29,10 @@ export function formatSummary(s, { color = false } = {}) {
   if (s.firstEver) row('First day ever', longDate(s.firstEver));
   if (s.projectsEver) row('Projects ever', fmt(s.projectsEver));
   if (s.words) row('Said please', `${fmt(s.words.please)} times`);
+  if (s.totals.limitHits) {
+    const { limitHits: n, limitHitsHour: hr = 0, limitHitsWeekly: wk = 0 } = s.totals;
+    row('Usage limit hit', `${fmt(n)} time${n === 1 ? '' : 's'}${hr || wk ? ` (${fmt(hr)} five-hour, ${fmt(wk)} weekly)` : ''}`);
+  }
   if (s.words?.absolutelyRight) row('Absolutely right', `${fmt(s.words.absolutelyRight)} time${s.words.absolutelyRight === 1 ? '' : 's'}`);
   if (s.apiCost?.usd >= 1) row('At API prices', `$${fmt(Math.round(s.apiCost.usd))} (${fmt(s.apiCost.days)} days with full detail)`);
 

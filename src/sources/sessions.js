@@ -27,6 +27,7 @@ import { programsIn } from '../commands.js';
  * @property {Prompt[]} prompts           prompts the person typed
  * @property {Reply[]} replies            one entry per assistant message (deduplicated)
  * @property {{ ts: number, sessionId: string|null }[]} interruptions  times the person stopped Claude mid-reply
+ * @property {{ ts: number, sessionId: string|null, kind: 'hour'|'weekly'|null }[]} limitHits  Claude Code's "usage limit reached" notes
  * @property {Record<string, CostState>} costs  latest cost-state per sessionId
  * @property {number} badLines
  *
@@ -40,6 +41,7 @@ import { programsIn } from '../commands.js';
 export async function readSessionFile(file, { words = false } = {}) {
   const prompts = [];
   const interruptions = [];
+  const limitHits = [];
   const replies = new Map(); // message.id -> Reply
   const costs = {};
   let badLines = 0;
@@ -75,6 +77,10 @@ export async function readSessionFile(file, { words = false } = {}) {
       if (!msg || typeof msg !== 'object') continue;
       const ts = toMs(rec.timestamp);
       if (ts == null) continue;
+      if (isLimitHit(rec)) {
+        limitHits.push({ ts, sessionId: rec.sessionId ?? null, kind: limitKind(promptText(rec)) });
+        continue;
+      }
       // One reply can be split over several lines that share message.id.
       const id = msg.id ?? `anon-${anon++}`;
       let r = replies.get(id);
@@ -122,8 +128,27 @@ export async function readSessionFile(file, { words = false } = {}) {
     }
   }
 
-  return { file, prompts, replies: [...replies.values()], interruptions, costs, badLines };
+  return { file, prompts, replies: [...replies.values()], interruptions, limitHits, costs, badLines };
 }
+
+/**
+ * Claude Code's own note that a usage limit was hit, written as an error reply
+ * (for example "5-hour limit reached ∙ resets 3pm" or "Claude AI usage limit
+ * reached|1745870400"). Only error replies are checked, so Claude talking about
+ * limits never counts.
+ */
+export function isLimitHit(rec) {
+  const msg = rec.message;
+  if (rec.isApiErrorMessage !== true && msg?.model !== '<synthetic>') return false;
+  return LIMIT_RE.test(promptText(rec));
+}
+/** Which limit a note is about: the 5-hour one, a weekly one, or (older notes) it doesn't say. */
+export function limitKind(text) {
+  if (/weekly|week\b/i.test(text)) return 'weekly';
+  if (/\b5[- ]?hour|\bhourly|\bsession limit/i.test(text)) return 'hour';
+  return null;
+}
+const LIMIT_RE = /usage limit reached|limit reached\s*[∙·•|]|(?:hour|weekly|session|daily|opus|sonnet)\b[^\n]{0,20}\blimit reached|hit your (?:usage )?limit/i;
 
 /** Claude Code's note that the person stopped a reply ("[Request interrupted by user]"). */
 export function isInterruption(rec) {

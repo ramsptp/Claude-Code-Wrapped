@@ -28,6 +28,14 @@ const rand = () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 const int = (a, b) => a + Math.floor(rand() * (b - a + 1));
+// A third stream for usage-limit hits, so adding them didn't change the other demo numbers.
+let seed3 = 4242;
+const rand3 = () => {
+  seed3 |= 0; seed3 = (seed3 + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed3 ^ (seed3 >>> 15), 1 | seed3);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
 // A second stream for the habits fields, so adding them didn't change the other demo numbers.
 let seed2 = 1225;
 const rand2 = () => {
@@ -114,7 +122,11 @@ for (let day = 0; day < 30; day++) {
       t += int(1, 9) * 60000;
     }
     const interruptions = replies.filter(() => rand() < 0.012).map((r) => ({ ts: r.ts + 1000, sessionId: id }));
-    sessionFiles.push({ file: `${id}.jsonl`, prompts, replies, interruptions, badLines: 0,
+    // Now and then a long session runs into the usage limit (sometimes twice, hours apart).
+    const limitHits = replies.length > 30 && rand3() < 0.4
+      ? [{ ts: replies[replies.length - 1].ts + 60000, sessionId: id, kind: rand3() < 0.15 ? 'weekly' : 'hour' }, ...(rand3() < 0.3 ? [{ ts: replies[replies.length - 1].ts + 3 * 3600000, sessionId: id, kind: 'hour' }] : [])]
+      : [];
+    sessionFiles.push({ file: `${id}.jsonl`, prompts, replies, interruptions, limitHits, badLines: 0,
       costs: { [id]: { linesAdded: int(40, 900), linesRemoved: int(10, 300), durationMs: t - prompts[0].ts, startTime: prompts[0].ts } } });
   }
 }
@@ -150,9 +162,10 @@ if (process.argv.includes('--shots')) {
     ['slide-tools.png', '#shot=6&style=zine', '1440,900'],
     ['slide-manners.png', '#shot=9&style=zine', '1440,900'],
     ['slide-habits.png', '#shot=10&style=zine', '1440,900'],
-    ['slide-footprint.png', '#shot=11&style=zine', '1440,900'],
-    ['slide-bill.png', '#shot=12&style=zine', '1440,900'],
-    ['slide-personality.png', '#shot=13&style=zine', '1440,900'],
+    ['slide-limits.png', '#shot=11&style=zine', '1440,900'],
+    ['slide-footprint.png', '#shot=12&style=zine', '1440,900'],
+    ['slide-bill.png', '#shot=13&style=zine', '1440,900'],
+    ['slide-personality.png', '#shot=14&style=zine', '1440,900'],
   ];
   for (const [file, hash, size] of shots) {
     const out = path.join(OUT_IMAGES, file);
