@@ -138,4 +138,6 @@ Ideas for new personalities are very welcome. They live in [`src/personality.js`
 
 [MIT](LICENSE). The embedded fonts (Bricolage Grotesque, DM Serif Text, DM Mono, Newsreader, Lato, Spline Sans Mono, Space Grotesk, Space Mono) are under the SIL Open Font License; see [`src/fonts/LICENSE.txt`](src/fonts/LICENSE.txt). The badges and styles started from designs made with Google Stitch.
 
+Made with the help of [Claude Code](https://claude.com/claude-code). 🤖
+
 <sub>Not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic.</sub>
