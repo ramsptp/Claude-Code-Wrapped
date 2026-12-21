@@ -1,6 +1,7 @@
 # Claude Code Wrapped 🎁
 
 [![npm version](https://img.shields.io/npm/v/wrappedclaudecode?color=b72216&label=npm)](https://www.npmjs.com/package/wrappedclaudecode)
+[![npm downloads](https://img.shields.io/npm/dt/wrappedclaudecode?color=e3a824&label=downloads)](https://www.npmjs.com/package/wrappedclaudecode)
 [![Tests](https://github.com/ramsptp/Claude-Code-Wrapped/actions/workflows/test.yml/badge.svg)](https://github.com/ramsptp/Claude-Code-Wrapped/actions/workflows/test.yml)
 [![Node.js 18+](https://img.shields.io/node/v/wrappedclaudecode?color=162c5b)](package.json)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-e3a824)](package.json)
