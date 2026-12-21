@@ -227,6 +227,8 @@
   .link-btn:hover { color: var(--accent); }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .who .note { margin-top: 0; }
+  .who label.check { display: flex; align-items: center; gap: .6rem; font-size: .9rem; color: var(--ink-2); cursor: pointer; }
+  .who label.check input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
 
   footer.slide { min-height: 70svh; }
   .repo-link { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin-top: 2.4rem; padding: .85rem 1.2rem; border: var(--tile-border); border-radius: var(--radius); background: var(--panel); font-size: 1rem; color: var(--ink); text-decoration: none; transition: border-color .15s, transform .15s; }
@@ -593,7 +595,7 @@ function render() {
 
     // Optional name and photo. Both stay in this page: the photo is read
     // locally and only drawn onto the card.
-    const who = { name: "", image: null };
+    const who = { name: "", image: null, footer: true };
     const draw = () => paintCard(canvas, who);
     onStyleChange.push(draw);
     const nameInput = h("input", { type: "text", maxlength: "32", placeholder: "e.g. Sam", autocomplete: "off", spellcheck: "false" });
@@ -624,9 +626,12 @@ function render() {
       fileLabel.lastChild.textContent = "Add a photo";
       draw();
     });
+    const footerInput = h("input", { type: "checkbox", checked: true });
+    footerInput.addEventListener("change", () => { who.footer = footerInput.checked; draw(); });
     const form = h("div", { class: "who" },
       h("label", { class: "field" }, h("span", null, "Your name ", h("span", { class: "muted" }, "(optional)")), nameInput),
       h("div", { class: "photo-row" }, fileLabel, removeBtn),
+      h("label", { class: "check" }, footerInput, h("span", null, "Show \u201cGet yours\u201d and the link at the bottom")),
       h("p", { class: "note" }, "Your name and photo are only drawn onto the card, right here on your computer. Nothing is uploaded."));
     out.push(slide("", h("div", { class: "share" },
       h("div", null,
@@ -796,11 +801,13 @@ function drawCard(canvas, V, who = {}, style = currentStyle, badge = null) {
   for (const text of wrap(c, V.personality.reason, tw).slice(0, panelH < 300 ? 2 : 3)) { c.fillText(text, tx, ry); ry += 38; }
 
   // Stats grid: 2 columns x up to 3 rows, sized to the space above the footer.
-  const footerTop = H - 176;
+  const showFooter = who.footer !== false;
+  const footerTop = showFooter ? H - 176 : H - 96;
   const rows = Math.ceil(V.card.stats.length / 2);
   const gridY = panelY + panelH + (zine ? 74 : 64), colW = (W - 2 * P) / 2;
-  const rowH = Math.min(150, (footerTop - 40 - gridY) / rows);
-  const maxValue = Math.min(68, rowH - 56);
+  // Without the footer, the rows spread out a little to fill the space.
+  const rowH = Math.min(showFooter ? 150 : 210, (footerTop - 40 - gridY) / rows);
+  const maxValue = Math.min(showFooter ? 68 : 80, rowH - 56);
   V.card.stats.forEach(([label, value], i) => {
     const x = P + (i % 2) * colW, top = gridY + Math.floor(i / 2) * rowH;
     font(500, 22, MONO); spacing(2.5); c.fillStyle = ink2; c.fillText(label.toUpperCase(), x, top + 26); spacing(0);
@@ -810,7 +817,8 @@ function drawCard(canvas, V, who = {}, style = currentStyle, badge = null) {
     spacing(-1); c.fillStyle = head; c.fillText(value, x, top + 30 + size + 8); spacing(0);
   });
 
-  // Footer
+  // Footer (the person can turn it off)
+  if (!showFooter) return;
   c.fillStyle = zine ? head : rule;
   c.fillRect(P, footerTop, W - 2 * P, zine ? 3 : 2);
   font(700, 30, BODY); c.fillStyle = ink; c.fillText(V.card.cta, P, H - 112);

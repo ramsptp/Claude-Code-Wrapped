@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Share card:** a checkbox to hide the "Get yours" line and repo link at the bottom of the card. The stats spread out to fill the space.
+
 ## 1.2.0 (2026-12-21)
 
 - **Your year at a glance:** a new slide with hours spent with Claude Code, days, sessions and projects this year, and how often you used it.
