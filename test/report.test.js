@@ -218,3 +218,14 @@ test('cli: saves the report without opening it', async () => {
     }
   }
 });
+
+test('limits: own slide only when the limit was hit, even without word counts', async () => {
+  const s = await stats();
+  assert.equal(buildView(s, NOW).limits, null, 'no hits, no slide');
+  const hit = { ...s, words: null, totals: { ...s.totals, limitHits: 4 }, limitWorstDay: { date: '2026-03-01', hits: 2 } };
+  const v = buildView(hit, NOW);
+  assert.equal(v.limits.hits, '4');
+  assert.equal(v.limits.worstDay.hits, '2');
+  assert.match(v.limits.worstDay.date, /March 1, 2026/);
+  assert.equal(buildView({ ...hit, totals: { ...hit.totals, limitHits: 1 }, limitWorstDay: { date: '2026-03-01', hits: 1 } }, NOW).limits.worstDay, null, 'one hit has no worst day');
+});

@@ -37,6 +37,7 @@ import { replyCost } from './prices.js';
  * @property {number} linesRemoved
  * @property {number} activeMs      time spent that day (breaks over 30 min left out); 0 for /stats cache days
  * @property {number} interruptions times the person stopped Claude mid-reply
+ * @property {number} [limitHits]   times a usage limit was hit (older archives lack it)
  * @property {import('./words.js').WordCounts} words  word counts (never the text)
  * @property {Record<string, number>} programs  well-known programs Claude ran with Bash ("git status")
  * @property {number} apiCost       USD at Claude API list prices (replies with a known price)
@@ -191,6 +192,7 @@ export function buildDetailedDays(folders, resolve = makeProjectResolver(folders
   };
 
   const costs = {};
+  const limitTimes = [];
   for (const f of folders) {
     for (const file of f.sessions) {
       for (const p of file.prompts) {
@@ -234,8 +236,19 @@ export function buildDetailedDays(folders, resolve = makeProjectResolver(folders
         seenReplies.add(ikey);
         (days[dayKey(it.ts)] ??= emptyDay(dayKey(it.ts), 'sessions')).interruptions++;
       }
+      for (const it of file.limitHits ?? []) limitTimes.push(it.ts);
       Object.assign(costs, file.costs);
     }
+  }
+
+  // A blocked person often retries, and every try writes another note: notes
+  // less than an hour after a counted hit are the same hit.
+  let lastHit = -Infinity;
+  for (const ts of [...new Set(limitTimes)].sort((a, b) => a - b)) {
+    if (ts - lastHit < HOUR_MS) continue;
+    lastHit = ts;
+    const day = (days[dayKey(ts)] ??= emptyDay(dayKey(ts), 'sessions'));
+    day.limitHits = (day.limitHits ?? 0) + 1;
   }
 
   // Lines added/removed belong to the day the session started.
@@ -261,7 +274,7 @@ export function emptyDay(date, source) {
     date, source, prompts: 0, messages: 0, sessions: 0, toolCalls: 0,
     tokens: 0, cacheRead: 0, cacheWrite: 0, tokensByModel: {}, tools: {},
     hours: new Array(24).fill(0), projects: {}, linesAdded: 0, linesRemoved: 0,
-    activeMs: 0, interruptions: 0, words: emptyWords(), programs: {}, apiCost: 0,
+    activeMs: 0, interruptions: 0, limitHits: 0, words: emptyWords(), programs: {}, apiCost: 0,
   };
 }
 
@@ -288,6 +301,7 @@ function sortByKey(o) {
 }
 
 const IDLE_MS = 30 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
 
 /**
  * Time actually spent in a session: add up the gaps between messages,

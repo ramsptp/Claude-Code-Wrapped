@@ -79,6 +79,7 @@ export function buildView(s, now = new Date()) {
     habits: habits(s),
     footprint: footprint(s.replies),
     bill: bill(s),
+    limits: limits(s),
     programs: s.topPrograms?.length ? programs(s.topPrograms) : null,
     holidays: (s.holidays ?? []).map((x) => ({ name: x.name, date: longDate(x.date), messages: fmt(x.messages) })),
     activity: s.activity ?? {},
@@ -232,6 +233,22 @@ function habits(s) {
     items,
     ratio: ratio >= 2 ? fmt(ratio) : null,
     clean: !n('swears') && !n('yells'),
+  };
+}
+
+/** Times a usage limit was hit, and the worst day. Not a word count, so it shows with --no-words too. */
+function limits(s) {
+  const hits = s.totals?.limitHits ?? 0;
+  if (!hits) return null;
+  const worst = s.limitWorstDay;
+  return {
+    hits: fmt(hits),
+    once: hits === 1,
+    quip: hits === 1 ? 'Just once. Claude needed a nap.'
+      : hits >= 25 ? 'At this point the limit should be paying you rent.'
+      : hits >= 10 ? 'You and Claude both needed a break. Claude admitted it first.'
+      : 'Even Claude needs a break sometimes.',
+    worstDay: worst && worst.hits >= 2 ? { date: longDate(worst.date), hits: fmt(worst.hits) } : null,
   };
 }
 
