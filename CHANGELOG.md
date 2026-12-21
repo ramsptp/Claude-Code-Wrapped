@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The birthday box asks only for the month and day, never the year.
+
 ## 1.3.0 (2026-12-21)
 
 - **Your habits:** a new slide with how often Claude said "You're absolutely right", how often you just said "go on", typed in ALL CAPS, swore or said it still doesn't work, and how many words Claude wrote for each of yours.

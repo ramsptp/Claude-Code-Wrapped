@@ -228,8 +228,8 @@
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .who .note { margin-top: 0; }
   .bday { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-top: 1.5rem; font-size: .9rem; color: var(--ink-2); }
-  .bday input { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: min(var(--radius), 10px); padding: .45rem .7rem; color-scheme: light dark; }
-  html[data-style="zine"] .bday input { border: 2px solid var(--head); background: #FFFDF8; color-scheme: light; }
+  .bday select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: min(var(--radius), 10px); padding: .45rem .7rem; color-scheme: light dark; }
+  html[data-style="zine"] .bday select { border: 2px solid var(--head); background: #FFFDF8; color-scheme: light; }
   .bday output { flex-basis: 100%; color: var(--ink); font-weight: 600; }
   .holidays { margin-top: 1rem; }
   .cmds { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1.25rem; }
@@ -421,19 +421,33 @@ function hoursChart(r) {
 }
 
 // "Did you spend your birthday with Claude?" Checked right here: the date never leaves the page.
+// Month and day only: the year isn't needed, and nobody should have to give it.
 function birthday() {
-  const input = h("input", { type: "date", "aria-label": "Your birthday" });
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const month = h("select", { "aria-label": "Birthday month" }, h("option", { value: "" }, "Month"),
+    MONTHS.map((m, i) => h("option", { value: String(i + 1).padStart(2, "0") }, m)));
+  const day = h("select", { "aria-label": "Birthday day" }, h("option", { value: "" }, "Day"));
   const result = h("output", { "aria-live": "polite" });
-  input.addEventListener("change", () => {
-    const md = input.value.slice(5);
-    if (!/^\d\d-\d\d$/.test(md)) { result.textContent = ""; return; }
+  const fillDays = () => {
+    const keep = day.value;
+    const count = month.value ? new Date(2024, Number(month.value), 0).getDate() : 31; // 2024: Feb 29 allowed
+    day.replaceChildren(h("option", { value: "" }, "Day"),
+      ...Array.from({ length: count }, (_, i) => h("option", { value: String(i + 1).padStart(2, "0") }, String(i + 1))));
+    if (keep && Number(keep) <= count) day.value = keep;
+  };
+  fillDays();
+  const check = () => {
+    if (!month.value || !day.value) { result.textContent = ""; return; }
+    const md = `${month.value}-${day.value}`;
     const hits = Object.entries(V.activity).filter(([d, n]) => d.slice(5) === md && n > 0);
     const n = hits.reduce((a, [, m]) => a + m, 0);
     result.textContent = hits.length
       ? `You spent your birthday with Claude: ${n} message${n === 1 ? "" : "s"}. Happy birthday from both of you.`
       : "You took your birthday off. Good.";
-  });
-  return h("div", { class: "bday" }, h("span", null, "When's your birthday?"), input, result);
+  };
+  month.addEventListener("change", () => { fillDays(); check(); });
+  day.addEventListener("change", check);
+  return h("div", { class: "bday" }, h("span", null, "When's your birthday?"), month, day, result);
 }
 
 function render() {
