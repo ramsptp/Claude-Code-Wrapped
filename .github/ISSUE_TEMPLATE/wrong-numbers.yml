@@ -1,0 +1,54 @@
+name: My numbers look wrong
+description: A stat in your report looks too high, too low or missing
+title: "Wrong numbers: "
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Claude Code's history files are an internal format that can change, so reports like this really help.
+
+        **Please don't paste your prompts, code or history files.** The JSON output below contains counts only.
+  - type: textarea
+    id: what
+    attributes:
+      label: What looks wrong?
+      description: Which stat, what it showed, and roughly what you expected.
+      placeholder: Days active says 12, but I've used Claude Code most days since March.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Claude Code version
+      description: Run `claude --version`.
+      placeholder: "2.1.0"
+  - type: dropdown
+    id: where
+    attributes:
+      label: How do you use Claude Code?
+      multiple: true
+      options:
+        - Terminal (CLI)
+        - Desktop app
+        - VS Code or JetBrains extension
+        - WSL
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Windows 11, macOS 15, Ubuntu 24.04…
+  - type: textarea
+    id: json
+    attributes:
+      label: Stats as JSON (optional)
+      description: |
+        Run `npx wrappedclaudecode --json --hide-projects` and paste the output.
+        It has counts, tool names and model names, and replaces project names with "Project A, B…". Look it over before posting.
+      render: json
+  - type: textarea
+    id: output
+    attributes:
+      label: Terminal output (optional)
+      description: Anything the command printed, especially warnings or errors.
+      render: text

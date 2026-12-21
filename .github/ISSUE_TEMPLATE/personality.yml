@@ -1,0 +1,41 @@
+name: Suggest a personality
+description: An idea for a new Claude Code personality label
+title: "Personality: The "
+labels: ["personality"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Personalities are picked from your stats, like **The Bash Goblin** (most of Claude's tool calls were Bash) or **The Night Shift** (lots of prompts after 10pm).
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      placeholder: The Debugger
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: Who gets it?
+      description: What in someone's stats would earn this label? Tools used, times of day, session length, lines changed, words typed…
+      placeholder: More than 40% of Claude's tool calls were Grep and Read.
+    validations:
+      required: true
+  - type: input
+    id: reason
+    attributes:
+      label: One-line reason shown under the name
+      placeholder: 47% of Claude's tool calls were spent searching your code.
+  - type: textarea
+    id: badge
+    attributes:
+      label: Badge idea (optional)
+      description: What could its badge show? Each personality has a small drawn badge.
+      placeholder: A magnifying glass over a bug.
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Building it
+      options:
+        - label: I'd like to open the pull request myself (see CONTRIBUTING.md)

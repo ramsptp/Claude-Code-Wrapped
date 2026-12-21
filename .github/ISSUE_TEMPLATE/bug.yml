@@ -1,0 +1,37 @@
+name: Something broke
+description: The command crashed, the report didn't open, or something on the page is broken
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      placeholder: The share card download button does nothing.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run npx wrappedclaudecode
+        2. Scroll to "Share it"
+        3. Click Download card
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Your Node.js version (`node --version`) and the date you ran it, so we know which release you had.
+      placeholder: Node v22.11.0, ran it on Dec 21
+  - type: input
+    id: env
+    attributes:
+      label: Operating system and browser
+      placeholder: macOS 15, Safari 18
+  - type: textarea
+    id: output
+    attributes:
+      label: Error output (optional)
+      description: Anything printed in the terminal, or errors from the browser console. Remove anything private first.
+      render: text
