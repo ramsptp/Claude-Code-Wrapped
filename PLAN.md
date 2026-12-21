@@ -188,7 +188,7 @@ You do these yourself. Claude tells you the steps when each one comes up.
 | Achievement | When | How (with `gh`) |
 |---|---|---|
 | **Quickdraw** | right after the first push | `gh issue create --title "Add repo topics"`, add the topics (launch plan step 2), then `gh issue close 1` within 5 minutes |
-| **YOLO** | any PR | Merging your own PRs without review did **not** unlock it. GitHub doesn't publish the rule; most reports say you must **request a review** from a collaborator, then merge before they review. Add a friend as a collaborator, request their review on a PR, merge it straight away |
+| **YOLO** | ✅ PR #13 | Merging without any reviewer did **not** unlock it. What worked: request a review (Copilot is fine) on the PR, then merge before the review arrives |
 | **Pull Shark** (bronze) | PR #2 | 2 merged PRs. Silver at 16 and gold at 128, so keep using PRs on later projects (the hooks pack too) |
 | **Pair Extraordinaire** | any PR | a merged PR with a commit carrying a `Co-authored-by:` line naming another GitHub user. My commits credit Claude, but GitHub may not count that. The sure way: a friend contributes something small, like a personality label idea, and you credit them |
 | **Starstruck** | after launch | 16 stars (see launch plan) |
