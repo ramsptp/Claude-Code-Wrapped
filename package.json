@@ -1,6 +1,6 @@
 {
   "name": "wrappedclaudecode",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Claude Code Wrapped: your year with Claude Code as a Spotify Wrapped-style report and share card. 100% local.",
   "type": "module",
   "bin": {
