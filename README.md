@@ -15,11 +15,34 @@ npx wrappedclaudecode
 
 **100% local.** Nothing is uploaded. The report is a single HTML file that can't even make network requests.
 
+> **Use Codex or ChatGPT too?** There's a sibling project for that: [**Codex & GPT Wrapped**](#codex--chatgpt-wrapped) 👇
+
 <p align="center">
   <img src="docs/images/card.png" width="420" alt="Example share card: My 2026 with Claude Code. I'm The Refactorer. Tokens 51.6M, Sessions 399, Days active 210, Longest streak 12 days, Favorite hour 10pm, Top tool Edit.">
 </p>
 
 <p align="center"><sub>Example card made from demo data. Yours shows your own numbers, never your project names.</sub></p>
+
+## Codex & ChatGPT Wrapped
+
+Same idea, for the other side of your AI life. [**Codex & GPT Wrapped**](https://github.com/ramsptp/Codex-GPT-Wrapped) turns your Codex sessions and ChatGPT conversations into a year in review, with five card styles, a Codex vs ChatGPT switch, and the same local-only privacy.
+
+```
+npx wrappedgpt
+```
+
+<p align="center">
+  <a href="https://github.com/ramsptp/Codex-GPT-Wrapped">
+    <img src="https://raw.githubusercontent.com/ramsptp/Codex-GPT-Wrapped/main/docs/demo-terminal.png" width="31%" alt="Codex & GPT Wrapped card in the Terminal style">
+    <img src="https://raw.githubusercontent.com/ramsptp/Codex-GPT-Wrapped/main/docs/demo-zine.png" width="31%" alt="Codex & GPT Wrapped card in the Risograph Zine style">
+    <img src="https://raw.githubusercontent.com/ramsptp/Codex-GPT-Wrapped/main/docs/demo-precision.png" width="31%" alt="Codex & GPT Wrapped card in the Precision style">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ramsptp/Codex-GPT-Wrapped"><img src="https://img.shields.io/badge/GitHub-Codex%20%26%20GPT%20Wrapped-0b0e14?logo=github" alt="Codex & GPT Wrapped on GitHub"></a>
+  <a href="https://www.npmjs.com/package/wrappedgpt"><img src="https://img.shields.io/npm/v/wrappedgpt?color=10a37f&label=npx%20wrappedgpt" alt="wrappedgpt on npm"></a>
+</p>
 
 ## What you get
 
