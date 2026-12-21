@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 (2026-12-21)
 
 - Big numbers roll up as you scroll onto them, the footprint slide fills with water, and chai glasses rain down on the bill. With "reduce motion" turned on, everything just shows in place.
 
