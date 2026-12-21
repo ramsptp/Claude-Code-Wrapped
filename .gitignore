@@ -11,7 +11,10 @@ wrapped*.html
 # Local Claude Code settings
 .claude/settings.local.json
 
-
-#ui
-
+# Stitch design export (source for the styles)
 ui/
+
+# Internal notes and generated files, kept locally
+PLAN.md
+codex-brief.md
+docs/demo/
