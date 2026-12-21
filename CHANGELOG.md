@@ -4,6 +4,8 @@
 
 - New "Your limits" slide: how many times you hit the usage limit, split into 5-hour and weekly, and your worst day. It only appears if you hit it at least once. Retries within an hour count once.
 - The terminal summary shows usage-limit hits too.
+- One scroll, swipe or arrow key moves exactly one slide (Home and End jump to the ends). Slides taller than the screen scroll through first.
+- The first page shows a "Scroll or press" hint with arrow keys.
 
 ## 1.4.1 (2026-12-21)
 

@@ -86,7 +86,7 @@
   }
 
   * { box-sizing: border-box; }
-  html { scroll-snap-type: y proximity; scroll-behavior: smooth; background: var(--page); background-attachment: fixed; }
+  html { scroll-snap-type: y mandatory; scroll-behavior: smooth; background: var(--page); background-attachment: fixed; }
   body { margin: 0; color: var(--ink); font-family: var(--f-body); line-height: 1.45; -webkit-font-smoothing: antialiased; }
   main { overflow-x: clip; }
   a { color: var(--ink); text-underline-offset: 3px; }
@@ -124,9 +124,19 @@
   html[data-style="telemetry"] .kicker { color: var(--accent-2); }
   html[data-style="telemetry"] .kicker::before { content: "// "; color: var(--ink-3); }
 
-  .scroll-hint { position: absolute; bottom: 5vh; left: 7vw; font-family: var(--f-mono); font-size: .8rem; color: var(--ink-3); display: flex; gap: .5rem; align-items: center; }
-  .scroll-hint span { display: inline-block; animation: bob 2s ease-in-out infinite; }
-  @keyframes bob { 50% { transform: translateY(5px); } }
+  /* "Scroll or press" with a little arrow-key cluster; the down key keeps tapping itself. */
+  .scroll-hint { position: absolute; bottom: 6vh; left: 7vw; font-family: var(--f-mono); font-size: .78rem; color: var(--ink-3); display: flex; gap: .9rem; align-items: center;
+    opacity: 0; animation: hint-in .8s ease 1.2s forwards; }
+  @media (min-width: 1000px) { .scroll-hint { left: auto; right: 7vw; } }
+  .keys { display: grid; grid-template-columns: repeat(3, 1.55rem); grid-template-rows: repeat(2, 1.55rem); gap: .2rem; }
+  .keys i { font-style: normal; display: grid; place-items: center; border: 1px solid var(--ink-3); border-bottom-width: 3px; border-radius: 5px; color: var(--ink-2); font-size: .72rem; line-height: 1; }
+  .keys .up { grid-column: 2; }
+  .keys .down { grid-column: 2; grid-row: 2; animation: key-tap 1.8s ease-in-out infinite; }
+  .keys .left { grid-column: 1; grid-row: 2; } .keys .right { grid-column: 3; grid-row: 2; }
+  @keyframes key-tap { 0%, 55%, 100% { transform: none; border-bottom-width: 3px; background: transparent; color: var(--ink-2); }
+    65%, 80% { transform: translateY(2px); border-bottom-width: 1px; background: var(--ink-2); color: var(--bg); } }
+  @keyframes hint-in { to { opacity: 1; } }
+  .scroll-hint.gone { opacity: 0 !important; transition: opacity .4s; animation: none; }
 
   /* Stat tiles */
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; margin-top: 3rem; }
@@ -296,7 +306,7 @@
     html { scroll-behavior: auto; }
     .reveal, .reveal.in { opacity: 1; transform: none; transition: none; }
     .col .bar, .bars .fill { transition: none; }
-    .scroll-hint span { animation: none; }
+    .scroll-hint { animation: none; opacity: 1; } .keys .down { animation: none; }
   }
   noscript p { padding: 2rem; }
   /* Screenshot mode (#shot=N): everything already revealed, no motion. */
@@ -577,7 +587,8 @@ function render() {
     reveal(h("p", { class: "kicker" }, "Claude Code Wrapped")),
     reveal(h("h1", null, V.title), 1),
     reveal(h("p", { class: "lede" }, V.rangeText ? `${V.rangeText} · scroll to unwrap it` : "Scroll to unwrap it"), 2));
-  intro.append(h("div", { class: "scroll-hint", "aria-hidden": "true" }, h("span", null, "↓"), "scroll"));
+  intro.append(h("div", { class: "scroll-hint", "aria-hidden": "true" }, "Scroll or press",
+    h("span", { class: "keys" }, h("i", { class: "up" }, "↑"), h("i", { class: "left" }, "←"), h("i", { class: "down" }, "↓"), h("i", { class: "right" }, "→"))));
   out.push(intro);
 
   // 2. First day
@@ -1132,6 +1143,78 @@ function animate() {
   document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 }
 
+// One scroll, swipe or key press moves exactly one slide. A slide taller than
+// the screen scrolls normally until you reach its edge.
+function paging() {
+  const slides = () => [...document.querySelectorAll(".slide")].filter((s) => s.offsetParent !== null);
+  const current = () => {
+    const y = window.scrollY + 2;
+    let i = 0;
+    slides().forEach((s, k) => { if (s.offsetTop <= y + window.innerHeight * 0.4) i = k; });
+    return i;
+  };
+  let lock = 0, anim = 0;
+  // Our own glide, with snapping off while it runs so the two don't fight.
+  const glide = (top) => {
+    const root = document.documentElement, from = window.scrollY, dist = top - from;
+    cancelAnimationFrame(anim);
+    if (Math.abs(dist) < 2) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    root.style.scrollSnapType = "none";
+    root.style.scrollBehavior = "auto";
+    const done = () => { window.scrollTo(0, top); root.style.scrollSnapType = ""; root.style.scrollBehavior = ""; };
+    if (reduce || document.hidden) return done();
+    const ms = 620, start = performance.now();
+    const frame = (now) => {
+      const t = Math.min(1, (now - start) / ms);
+      window.scrollTo(0, from + dist * (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2));
+      if (t < 1) anim = requestAnimationFrame(frame); else done();
+    };
+    anim = requestAnimationFrame(frame);
+    setTimeout(() => { if (window.scrollY !== top && performance.now() - start > ms + 200) done(); }, ms + 250);
+  };
+  const go = (dir) => {
+    const all = slides(), i = current(), s = all[i];
+    const top = s.offsetTop, bottom = top + s.offsetHeight, vh = window.innerHeight, y = window.scrollY;
+    // Inside a tall slide: scroll a screen's worth until its edge shows.
+    if (dir > 0 && bottom - (y + vh) > 4) return glide(Math.min(y + vh * 0.85, bottom - vh));
+    if (dir < 0 && y - top > 4) return glide(Math.max(y - vh * 0.85, top));
+    const next = all[Math.max(0, Math.min(all.length - 1, i + dir))];
+    if (dir < 0 && next !== s && next.offsetHeight > vh + 4) return glide(next.offsetTop + next.offsetHeight - vh);
+    glide(next.offsetTop);
+  };
+  const hint = document.querySelector(".scroll-hint");
+  const step = (dir) => {
+    const now = Date.now();
+    if (now < lock) return;
+    lock = now + 700;
+    hint?.classList.add("gone");
+    go(dir);
+  };
+  window.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return; // pinch zoom, sideways
+    if (e.target.closest?.("select, textarea")) return;
+    e.preventDefault();
+    if (Math.abs(e.deltaY) < 4) return; // trackpad momentum tail
+    step(e.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
+  window.addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest?.("input, select, textarea, button, summary, [contenteditable]")) return;
+    const dir = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, " ": e.shiftKey ? -1 : 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
+    if (e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      const all = slides();
+      glide((e.key === "Home" ? all[0] : all[all.length - 1]).offsetTop);
+      return;
+    }
+    if (!dir) return;
+    e.preventDefault();
+    step(dir);
+  });
+  window.addEventListener("scroll", () => { if (window.scrollY > 40) hint?.classList.add("gone"); }, { passive: true });
+}
+
 // #card: only the card at full size. #shot=N: jump to slide N, fully revealed.
 // Used to make the README images; harmless otherwise.
 // Either can add &style=<name>.
@@ -1155,6 +1238,7 @@ if (params.has("card") && V && !V.empty && V.card) {
     document.querySelectorAll(".slide").forEach((el, i) => { if (i !== Number(shot[1])) el.style.display = "none"; });
   } else {
     animate();
+    paging();
   }
 }
 </script>
