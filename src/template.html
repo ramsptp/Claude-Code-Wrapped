@@ -651,7 +651,7 @@ function render() {
       reveal(h("p", { class: "hero" }, b.usd), 1),
       reveal(h("p", { class: "lede" }, "That's what ", b.allDays ? "your year" : ["the ", h("strong", null, b.days + " days"), " with full detail"],
         " would have cost at Claude API list prices",
-        b.lattes ? [", or about ", h("strong", null, b.lattes + " lattes")] : "", ". Good thing it's not a bill."), 2),
+        b.chai ? [", or about ", h("strong", null, b.chai + " cups of chai")] : "", ". Good thing it's not a bill."), 2),
       reveal(h("details", null, h("summary", null, "How we got this"),
         h("p", null, "Every reply's input, output and cached tokens, priced per model from ",
           h("a", { href: b.url, target: "_blank", rel: "noopener" }, "Anthropic's pricing page"), " as of " + b.checked + ". ",

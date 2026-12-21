@@ -132,7 +132,7 @@ const WAR_AND_PEACE_TOKENS = 780_000; // about 587,000 words
 const NOVEL_WORDS = 90_000;
 const LINES_PER_PAGE = 50;
 const MOVIE_HOURS = 2;
-const LATTE_USD = 5;
+const CHAI_USD = 4; // a cup of chai at a café
 const ORDINAL = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -235,12 +235,12 @@ function habits(s) {
 function bill(s) {
   const c = s.apiCost;
   if (!c || c.usd < 1) return null;
-  const lattes = Math.round(c.usd / LATTE_USD);
+  const chai = Math.round(c.usd / CHAI_USD);
   return {
     usd: '$' + (c.usd >= 100 ? fmt(Math.round(c.usd)) : c.usd.toFixed(2)),
     days: fmt(c.days),
     allDays: c.days >= s.daysActive,
-    lattes: lattes >= 2 ? fmt(lattes) : null,
+    chai: chai >= 2 ? fmt(chai) : null,
     checked: longDate(PRICES_CHECKED),
     url: PRICES_URL,
   };

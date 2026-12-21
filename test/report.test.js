@@ -133,7 +133,7 @@ test('view: the bill, and holidays spent with Claude', async () => {
   const s = await stats();
   const v = buildView({ ...s, apiCost: { usd: 1234.5, days: 1 }, holidays: [{ name: 'Christmas Day', date: '2026-12-25', messages: 40 }] }, NOW);
   assert.equal(v.bill.usd, '$1,235');
-  assert.equal(v.bill.lattes, '247');
+  assert.equal(v.bill.chai, '309');
   assert.equal(v.bill.allDays, s.daysActive <= 1);
   assert.match(v.bill.url, /^https:\/\/platform\.claude\.com\//);
   assert.equal(buildView({ ...s, apiCost: { usd: 12.345, days: 1 } }, NOW).bill.usd, '$12.35');
